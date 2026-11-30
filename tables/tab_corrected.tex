@@ -1,0 +1,32 @@
+\begin{table*}[!t]
+\caption{Corrected protocol: LayerNorm in place of BatchNorm, everything else identical. The gap column and its $p$ value are computed in the \textbf{no-attack} arm, so a significant entry is a benefit the defense delivers with no adversary present. FPR is the instance-level false-positive rate on the benign class, in the no-attack arm.}
+\label{tab:corrected}
+\centering
+\begin{tabular}{lcccrrr}
+\toprule
+Aggregation & MCC (no attack) & MCC (6/20) & ROC-AUC & FPR & Gap & $p$ \\
+\midrule
+\multicolumn{7}{l}{\textit{CICIoT2023-bal} ($n=5$ seeds)} \\
+  \quad FedAvg & 0.7049 $\pm$ 0.0119 & 0.6994 $\pm$ 0.0105 & 0.9348 & 0.0644 & -- & -- \\
+  \quad Multi-Krum & 0.6795 $\pm$ 0.0371 & 0.6788 $\pm$ 0.0171 & 0.9275 & 0.0915 & -0.0253 & 0.0625 \\
+  \quad Trimmed mean & 0.6837 $\pm$ 0.0423 & 0.6827 $\pm$ 0.0214 & 0.9316 & 0.0993 & -0.0212 & 0.0625 \\
+  \quad FLTrust & 0.4723 $\pm$ 0.1755 & 0.4743 $\pm$ 0.1544 & 0.9270 & 0.5176 & -0.2326 & 0.0625 \\
+  \quad FLAME & 0.4045 $\pm$ 0.3224 & 0.6399 $\pm$ 0.0708 & 0.9296 & 0.5443 & -0.3004 & 0.0625 \\
+  \quad Trajectory-based & 0.6886 $\pm$ 0.0349 & 0.6854 $\pm$ 0.0196 & 0.9317 & 0.0826 & -0.0163 & 0.1250 \\
+\multicolumn{7}{l}{\textit{CICIoMT2024} ($n=5$ seeds)} \\
+  \quad FedAvg & 0.9776 $\pm$ 0.0160 & 0.9838 $\pm$ 0.0021 & 0.9995 & 0.0273 & -- & -- \\
+  \quad Multi-Krum & 0.9811 $\pm$ 0.0037 & 0.9799 $\pm$ 0.0054 & 0.9998 & 0.0032 & +0.0035 & 0.6250 \\
+  \quad Trimmed mean & 0.9847 $\pm$ 0.0022 & 0.9827 $\pm$ 0.0017 & 0.9998 & 0.0041 & +0.0071 & 0.4375 \\
+  \quad FLTrust & 0.9834 $\pm$ 0.0045 & 0.9830 $\pm$ 0.0015 & 0.9998 & 0.0066 & +0.0058 & 0.3125 \\
+  \quad FLAME & 0.9672 $\pm$ 0.0232 & 0.9735 $\pm$ 0.0117 & 0.9996 & 0.0240 & -0.0104 & 0.1875 \\
+  \quad Trajectory-based & 0.9844 $\pm$ 0.0016 & 0.9813 $\pm$ 0.0048 & 0.9997 & 0.0078 & +0.0068 & 0.4375 \\
+\multicolumn{7}{l}{\textit{CICIoT2023-std} ($n=5$ seeds)} \\
+  \quad FedAvg & 0.4582 $\pm$ 0.1610 & 0.6266 $\pm$ 0.0547 & 0.9952 & 0.7293 & -- & -- \\
+  \quad Multi-Krum & 0.7310 $\pm$ 0.0250 & 0.7270 $\pm$ 0.0183 & 0.9952 & 0.0956 & +0.2728 & 0.0625 \\
+  \quad Trimmed mean & 0.7173 $\pm$ 0.0458 & 0.7195 $\pm$ 0.0188 & 0.9954 & 0.2205 & +0.2591 & 0.0625 \\
+  \quad FLTrust & 0.5873 $\pm$ 0.3288 & 0.4299 $\pm$ 0.3936 & 0.9954 & 0.2878 & +0.1291 & 0.4375 \\
+  \quad FLAME & 0.5733 $\pm$ 0.3211 & 0.7007 $\pm$ 0.0650 & 0.9948 & 0.2452 & +0.1151 & 0.4375 \\
+  \quad Trajectory-based & 0.7072 $\pm$ 0.0503 & 0.7291 $\pm$ 0.0256 & 0.9955 & 0.2706 & +0.2490 & 0.0625 \\
+\bottomrule
+\end{tabular}
+\end{table*}

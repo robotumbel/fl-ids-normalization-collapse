@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{Reporting-practice audit of the FL-IDS poisoning-defense studies we could obtain. ``No-attack arm'' is a reported condition with zero malicious clients; ``baseline healthy'' means the no-attack baseline is not collapsed; ``normalizer'' is the normalization layer of the model, not of the data.}
+\label{tab:audit}
+\centering
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Study & Data & No-attack arm & Baseline healthy & Normalizer & Thr.-indep. metric \\
+\midrule
+\citet{zhangSecFedNIDSRobustDefense2022b} & UNSW-NB15, CSE-CIC-IDS2018 & \checkmark & \checkmark & -- & -- \\
+\citet{yangDependableFederatedLearning2023c} & CIC-IDS-2017 & \checkmark & \checkmark & -- & -- \\
+\citet{theinPersonalizedFederatedLearningbased2024c} & N-BaIoT & \checkmark & \checkmark & -- & -- \\
+\citet{luongFedLSAEThwarting2024} & CICToN-IoT, N-BaIoT & \checkmark & n/r & -- & -- \\
+\citet{sameeraWeiDetectWeibull2025} & CSE-CIC-IDS2018, CICDarknet2020 & \checkmark & n/r & -- & -- \\
+\citet{sanjalaweAdaptiveGraphAttentionbased2025b} & ToN-IoT, N-BaIoT & \checkmark & \checkmark & BatchNorm & (part) \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize All 6 rows were read from the paper's own setup, metrics and results prose, never from a keyword search: two of these studies are invisible to one. \citet{luongFedLSAEThwarting2024} contain no phrase resembling ``no attack'' yet define a benign-only baseline scenario, and a bare search for ``ROC'' matches an author's name. ``n/r'' means we did not extract it. The audit corrected our own premise: the control arm is reported in 6 of 6, and in 4 of those the no-attack baseline is healthy, so the collapse we measure in Section~\ref{sec:rq2} is a property of our pipeline and not a diagnosis of theirs. What is absent is the instrument: 1 of 6 report any threshold-independent metric, and 1 of 6 state the normalization layer. Across all 16 papers audited, including the general-purpose defenses, the normalizer is stated in only 3, and in every one of those it is BatchNorm.
+\end{table*}

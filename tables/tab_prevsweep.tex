@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\caption{Within-dataset prevalence sweep. One source dataset (CICIoT2023-bal), FedAvg, LayerNorm, Non-IID $\alpha = 0.5$, 15 rounds, 5 seeds; only the number of benign rows changes. Pre-registered before the run.}
+\label{tab:prevsweep}
+\centering
+\footnotesize
+\begin{tabular}{llcccccr}
+\toprule
+Benign share & $n$ train & MCC (no attack) & FPR & Collapsed & Flip share & $\Delta$ MCC & $p$ \\
+\midrule
+50.00\% & 123734 & 0.7089 $\pm$ 0.0124 & 0.0639 & 0/5 & 0.1356 & +0.0086 & 0.3125 \\
+25.00\% & 82489 & 0.5333 $\pm$ 0.0376 & 0.5869 & 0/5 & 0.2018 & +0.0017 & 0.6250 \\
+10.00\% & 68741 & 0.2117 $\pm$ 0.2104 & 0.8780 & 2/5 & 0.2730 & -0.0411 & 0.1250 \\
+5.00\% & 65123 & 0.0523 $\pm$ 0.1169 & 0.9733 & 4/5 & 0.2780 & +0.0082 & 1.0000 \\
+2.34\% & 63349 & 0.0000 $\pm$ 0.0000 & 1.0000 & 5/5 & 0.2911 & +0.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize Thinning keeps every attack row of CICIoT2023-bal and subsamples the benign rows, with a fixed thinning seed so the same rows are kept at every FL seed. Positive $\Delta$ means the attack lowers MCC. The baseline's collapse is strictly monotone in prevalence: MCC $0.7089 \to 0.0000$, false-positive rate $0.064 \to 1.000$, and seeds returning MCC exactly zero $0 \to 5$ of 5. The attack's effect is not ($+0.0086$ to $+0.0000$): below roughly $10\%$ benign both arms are pinned at the floor, so no difference between them is measurable. This falsifies prediction 1 of our pre-registration. Prediction 4, that the realized flip share rises as the attack class grows ($0.136 \to 0.291$), is confirmed.
+\end{table*}

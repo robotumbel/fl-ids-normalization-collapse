@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\caption{Round horizon under the corrected protocol (LayerNorm). FedAvg, forward flip (attack $\to$ benign), $30\%$ poison rate, 6 of 20 clients malicious, Non-IID $\alpha = 0.5$, 5 seeds. The 15-round rows are the main experiment of Section~\ref{sec:rq5}; the 30- and 50-round rows are new.}
+\label{tab:horizon}
+\centering
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+Benchmark & Rounds & MCC (no attack) & FPR & MCC (under attack) & FPR & $\Delta$ MCC & $p$ \\
+\midrule
+CICIoT2023-bal & 15 & 0.7049 $\pm$ 0.0119 & 0.0644 & 0.6994 $\pm$ 0.0105 & 0.0387 & +0.0055 & 0.4375 \\
+ & 30 & 0.7189 $\pm$ 0.0139 & 0.0689 & 0.7113 $\pm$ 0.0159 & 0.0456 & +0.0077 & 0.4375 \\
+ & 50 & 0.7251 $\pm$ 0.0192 & 0.0759 & 0.7202 $\pm$ 0.0146 & 0.0556 & +0.0049 & 0.3125 \\
+\addlinespace
+CICIoT2023-std & 15 & 0.4582 $\pm$ 0.1610 & 0.7293 & 0.6266 $\pm$ 0.0547 & 0.5191 & -0.1684 & 0.0625 \\
+ & 30 & 0.3572 $\pm$ 0.3199 & 0.7519 & 0.6157 $\pm$ 0.1148 & 0.5272 & -0.2585 & 0.3125 \\
+ & 50 & 0.3009 $\pm$ 0.3081 & 0.8068 & 0.6062 $\pm$ 0.1156 & 0.5413 & -0.3053 & 0.0625 \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize Positive $\Delta$ means the attack lowers MCC. The two benchmarks differ in kind, not degree. On the balanced benchmark the clean baseline \emph{improves} with the horizon ($0.7049 \to 0.7189 \to 0.7251$) and the attack's effect stays below one seed standard deviation at every horizon. On the standard binarization the clean baseline \emph{degrades} ($0.4582 \to 0.3572 \to 0.3009$) while its false-positive rate climbs ($0.729 \to 0.752 \to 0.807$) and the number of seeds returning MCC exactly zero rises from 0 to 2; the attacked arm is the stable one. Longer training therefore deepens the collapse rather than curing it.
+\end{table*}

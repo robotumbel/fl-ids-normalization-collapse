@@ -1,0 +1,372 @@
+{
+  "42": {
+    "_buffers_after_training": [
+      {
+        "layer": "encoder.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.9",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      }
+    ],
+    "bn_std": {
+      "mcc": 0.25664990477536337,
+      "roc_auc": 0.8252371645000887,
+      "accuracy": 0.565694566232003,
+      "fpr": 0.8637777903485524,
+      "precision": 0.5353317102860621,
+      "recall": 0.9951912197329713
+    },
+    "bn_recalib_val": {
+      "mcc": 0.3538483232717554,
+      "roc_auc": 0.9166599761814245,
+      "accuracy": 0.6185047945011739,
+      "fpr": 0.7527295355542497,
+      "precision": 0.5680010389273076,
+      "recall": 0.9897601267255035
+    },
+    "bn_recalib_2k": {
+      "mcc": 0.38629952121204686,
+      "roc_auc": 0.9169719582608966,
+      "accuracy": 0.6385030973326168,
+      "fpr": 0.7099620976406008,
+      "precision": 0.5816108814508602,
+      "recall": 0.9869880063362751
+    },
+    "bn_evalbatch": {
+      "mcc": 0.3475620199571278,
+      "roc_auc": 0.9116175522001548,
+      "accuracy": 0.6151670296721636,
+      "fpr": 0.7592351643374106,
+      "precision": 0.5658460841717077,
+      "recall": 0.9895904050690202
+    },
+    "ln_ref": {
+      "mcc": 0.6842775112478245,
+      "roc_auc": 0.9290698069708117,
+      "accuracy": 0.842106751902243,
+      "fpr": 0.15104372913947442,
+      "precision": 0.8468509808420328,
+      "recall": 0.8352568454401448
+    }
+  },
+  "123": {
+    "_buffers_after_training": [
+      {
+        "layer": "encoder.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.9",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      }
+    ],
+    "bn_std": {
+      "mcc": 0.0,
+      "roc_auc": 0.8128709442809733,
+      "accuracy": 0.49998585692869063,
+      "fpr": 0.9999999999994342,
+      "precision": 0.49998585692869063,
+      "recall": 1.0
+    },
+    "bn_recalib_val": {
+      "mcc": 0.7182389086463897,
+      "roc_auc": 0.9372213047248247,
+      "accuracy": 0.853364636664498,
+      "fpr": 0.057475816032099634,
+      "precision": 0.9300468190581107,
+      "recall": 0.7642000452591083
+    },
+    "bn_recalib_2k": {
+      "mcc": 0.7177617200413521,
+      "roc_auc": 0.9370773704803668,
+      "accuracy": 0.8527140553842673,
+      "fpr": 0.05498670588897721,
+      "precision": 0.9325608825365989,
+      "recall": 0.7604095949309798
+    },
+    "bn_evalbatch": {
+      "mcc": 0.7183321417316068,
+      "roc_auc": 0.9372500685306675,
+      "accuracy": 0.8531949198087857,
+      "fpr": 0.05600497822025456,
+      "precision": 0.9315636665284115,
+      "recall": 0.7623896809232859
+    },
+    "ln_ref": {
+      "mcc": 0.7126348701851728,
+      "roc_auc": 0.9374172762545234,
+      "accuracy": 0.8552032359347156,
+      "fpr": 0.10527804491706438,
+      "precision": 0.8856809386325941,
+      "recall": 0.8156822810590632
+    }
+  },
+  "456": {
+    "_buffers_after_training": [
+      {
+        "layer": "encoder.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.9",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      }
+    ],
+    "bn_std": {
+      "mcc": 0.0,
+      "roc_auc": 0.8367705145191499,
+      "accuracy": 0.49998585692869063,
+      "fpr": 0.9999999999994342,
+      "precision": 0.49998585692869063,
+      "recall": 1.0
+    },
+    "bn_recalib_val": {
+      "mcc": 0.6352650332008468,
+      "roc_auc": 0.9363337392878467,
+      "accuracy": 0.8075410856221537,
+      "fpr": 0.3174746846182511,
+      "precision": 0.746017378711079,
+      "recall": 0.9325639284906088
+    },
+    "bn_recalib_2k": {
+      "mcc": 0.625039292019242,
+      "roc_auc": 0.936261592141798,
+      "accuracy": 0.7999886855429525,
+      "fpr": 0.3401595293317078,
+      "precision": 0.7343025054129292,
+      "recall": 0.9401448291468658
+    },
+    "bn_evalbatch": {
+      "mcc": 0.6364732006403248,
+      "roc_auc": 0.9361650945738574,
+      "accuracy": 0.8086442451842842,
+      "fpr": 0.31317531255285785,
+      "precision": 0.7481690397125051,
+      "recall": 0.9304706947273139
+    },
+    "ln_ref": {
+      "mcc": 0.7133216058337419,
+      "roc_auc": 0.9364471446929239,
+      "accuracy": 0.8434079144627047,
+      "fpr": 0.021553431012037362,
+      "precision": 0.970469694620989,
+      "recall": 0.7083616202760805
+    }
+  },
+  "789": {
+    "_buffers_after_training": [
+      {
+        "layer": "encoder.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.9",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      }
+    ],
+    "bn_std": {
+      "mcc": -0.08900703308630793,
+      "roc_auc": 0.7520349204476502,
+      "accuracy": 0.4917545894266399,
+      "fpr": 0.9996040052039376,
+      "precision": 0.4958342844099521,
+      "recall": 0.9831409821226522
+    },
+    "bn_recalib_val": {
+      "mcc": 0.6946308797154935,
+      "roc_auc": 0.9370236545730217,
+      "accuracy": 0.8472548298588521,
+      "fpr": 0.16207501272831246,
+      "precision": 0.8408863712095968,
+      "recall": 0.8565852002715546
+    },
+    "bn_recalib_2k": {
+      "mcc": 0.6910866357478315,
+      "roc_auc": 0.936949985625618,
+      "accuracy": 0.8451899414476848,
+      "fpr": 0.17740566838254374,
+      "precision": 0.8302571041948579,
+      "recall": 0.8677868295994569
+    },
+    "bn_evalbatch": {
+      "mcc": 0.6957936949866258,
+      "roc_auc": 0.9368336086273585,
+      "accuracy": 0.8478771249964643,
+      "fpr": 0.15743621655249337,
+      "precision": 0.8442118226600985,
+      "recall": 0.8531907671418874
+    },
+    "ln_ref": {
+      "mcc": 0.7056291491173875,
+      "roc_auc": 0.9363937248247491,
+      "accuracy": 0.8359686589539784,
+      "fpr": 0.011370707699263806,
+      "precision": 0.9836305888101637,
+      "recall": 0.6832993890020367
+    }
+  },
+  "1234": {
+    "_buffers_after_training": [
+      {
+        "layer": "encoder.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "encoder.9",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.1",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      },
+      {
+        "layer": "residual.block.5",
+        "mean_abs_running_mean": 0.0,
+        "mean_running_var": 1.0,
+        "num_batches_tracked": 0
+      }
+    ],
+    "bn_std": {
+      "mcc": 0.0,
+      "roc_auc": 0.7965676399320829,
+      "accuracy": 0.49998585692869063,
+      "fpr": 0.9999999999994342,
+      "precision": 0.49998585692869063,
+      "recall": 1.0
+    },
+    "bn_recalib_val": {
+      "mcc": 0.5591718166706953,
+      "roc_auc": 0.9327089908843363,
+      "accuracy": 0.7523548213730094,
+      "fpr": 0.4628613452506291,
+      "precision": 0.6764089381055962,
+      "recall": 0.9675831636116768
+    },
+    "bn_recalib_2k": {
+      "mcc": 0.5587581635200893,
+      "roc_auc": 0.9325257330368308,
+      "accuracy": 0.7521002460894408,
+      "fpr": 0.4633704814162678,
+      "precision": 0.6761682612477268,
+      "recall": 0.9675831636116768
+    },
+    "bn_evalbatch": {
+      "mcc": 0.5612099347683296,
+      "roc_auc": 0.9326715859351528,
+      "accuracy": 0.7538539869318021,
+      "fpr": 0.45918425072101643,
+      "precision": 0.6779990479212948,
+      "recall": 0.9669042769857433
+    },
+    "ln_ref": {
+      "mcc": 0.7084917270370031,
+      "roc_auc": 0.9346119802757135,
+      "accuracy": 0.8431533391791362,
+      "fpr": 0.03269785597101731,
+      "precision": 0.9564988334462257,
+      "recall": 0.7189975107490383
+    }
+  }
+}

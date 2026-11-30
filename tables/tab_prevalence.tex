@@ -1,0 +1,15 @@
+\begin{table}[!t]
+\caption{Measured class prevalence of the binarized benchmarks, test split. The CIC releases are balanced across attack \emph{families}; after the binarization every binary study performs, they are not balanced across the two classes actually predicted.}
+\label{tab:prevalence}
+\centering
+\begin{tabular}{lrrl}
+\toprule
+Benchmark & Benign (\%) & Attack (\%) & Degenerate baseline \\
+\midrule
+CICIoT2023-std & 2.34 & 97.66 & constant-attack accuracy 0.9766 \\
+CICIoMT2024 & 5.94 & 94.06 & constant-attack accuracy 0.9406 \\
+CICDAID & 33.05 & 66.95 & constant-attack accuracy 0.6695 \\
+CICIoT2023-bal (this work) & 50.00 & 50.00 & no-skill accuracy 0.5000 \\
+\bottomrule
+\end{tabular}
+\end{table}

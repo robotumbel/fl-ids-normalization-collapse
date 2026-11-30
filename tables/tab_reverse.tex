@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\caption{The symmetry test. Change in MCC relative to the shared no-attack baseline, corrected protocol; the no-attack arm flips nothing, so it is the same baseline for both directions. The canonical direction (attack $\to$ benign) is the harmless one: on CICIoT2023-std it alters $15.7\times$ more labels than the reverse yet \emph{improves} the model, while the reverse direction drives two of five seeds to MCC exactly $0.000$.}
+\label{tab:reverse}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Aggregation & MCC (no attack) & $\Delta$ forward (atk$\to$ben) & $\Delta$ reverse (ben$\to$atk) & Realized flip \\
+\midrule
+\multicolumn{5}{l}{\textit{CICIoT2023-bal} ($n=5$ seeds)} \\
+  \quad FedAvg & 0.7049 & -0.0055 (0.4375) & -0.0106 (0.3125) & 0.1643 \\
+  \quad Multi-Krum & 0.6795 & -0.0007 (0.6250) & -0.0188 (0.3125) & 0.1643 \\
+  \quad Trimmed mean & 0.6837 & -0.0009 (0.6250) & -0.0264 (0.4375) & 0.1643 \\
+  \quad FLTrust & 0.4723 & +0.0020 (0.8125) & -0.1090 (0.1875) & 0.1643 \\
+  \quad FLAME & 0.4045 & +0.2354 (0.3125) & +0.0039 (1.0000) & 0.1643 \\
+  \quad Trajectory-based & 0.6886 & -0.0032 (0.6250) & -0.0314 (0.3125) & 0.1643 \\
+\multicolumn{5}{l}{\textit{CICIoT2023-std} ($n=5$ seeds)} \\
+  \quad FedAvg & 0.4582 & +0.1684 (0.0625) & -0.1400 (0.1250) & 0.0058 \\
+  \quad Multi-Krum & 0.7310 & -0.0040 (0.6250) & -0.0269 (0.3125) & 0.0058 \\
+  \quad Trimmed mean & 0.7173 & +0.0021 (1.0000) & -0.0177 (0.1250) & 0.0058 \\
+  \quad FLTrust & 0.5873 & -0.1575 (0.1250) & -0.0645 (0.1250) & 0.0058 \\
+  \quad FLAME & 0.5733 & +0.1275 (0.3125) & -0.0409 (0.6250) & 0.0058 \\
+  \quad Trajectory-based & 0.7072 & +0.0219 (0.0625) & -0.0322 (1.0000) & 0.0058 \\
+\bottomrule
+\end{tabular}
+\end{table*}

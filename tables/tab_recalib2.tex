@@ -1,0 +1,40 @@
+\begin{table*}[!t]
+\caption{Post-hoc re-estimation of the BatchNorm statistics on two further benchmarks, with and without an attacker. FedAvg, Non-IID $\alpha = 0.5$, 15 rounds, 5 seeds.}
+\label{tab:recalib2}
+\centering
+\footnotesize
+\begin{tabular}{lcccr}
+\toprule
+Evaluation of the global model & MCC & ROC-AUC & FPR & $\Delta$ MCC vs. row 1 ($p$) \\
+\midrule
+\multicolumn{5}{l}{\emph{CICIoT2023-std, no attacker}} \\
+\quad As the pipeline runs it & 0.0000 $\pm$ 0.0000 & 0.9907 & 1.0000 & --- \\
+\quad Statistics re-estimated (validation split) & 0.4305 $\pm$ 0.0911 & 0.9952 & 0.7836 & +0.4305 (0.0625) \\
+\quad Statistics re-estimated (2048 rows) & 0.4358 $\pm$ 0.0867 & 0.9952 & 0.7787 & +0.4358 (0.0625) \\
+\quad Test-batch statistics at evaluation & 0.4274 $\pm$ 0.0945 & 0.9952 & 0.7861 & +0.4274 (0.0625) \\
+\quad LayerNorm (trained separately) & 0.4582 $\pm$ 0.1610 & 0.9952 & 0.7293 & +0.4582 (0.0625) \\
+\addlinespace
+\multicolumn{5}{l}{\emph{CICIoT2023-std, 6 of 20 malicious}} \\
+\quad As the pipeline runs it & 0.1185 $\pm$ 0.1777 & 0.9696 & 0.6011 & --- \\
+\quad Statistics re-estimated (validation split) & 0.3359 $\pm$ 0.1933 & 0.9705 & 0.8312 & +0.2174 (0.1875) \\
+\quad Statistics re-estimated (2048 rows) & 0.3427 $\pm$ 0.1969 & 0.9723 & 0.8246 & +0.2241 (0.1875) \\
+\quad Test-batch statistics at evaluation & 0.3366 $\pm$ 0.1932 & 0.9693 & 0.8310 & +0.2181 (0.1875) \\
+\quad LayerNorm (trained separately) & 0.6266 $\pm$ 0.0547 & 0.9951 & 0.5191 & +0.5080 (0.0625) \\
+\addlinespace
+\multicolumn{5}{l}{\emph{CICIoMT2024, no attacker}} \\
+\quad As the pipeline runs it & 0.0457 $\pm$ 0.0676 & 0.9769 & 0.9938 & --- \\
+\quad Statistics re-estimated (validation split) & 0.9781 $\pm$ 0.0119 & 0.9998 & 0.0283 & +0.9324 (0.0625) \\
+\quad Statistics re-estimated (2048 rows) & 0.9768 $\pm$ 0.0144 & 0.9998 & 0.0308 & +0.9311 (0.0625) \\
+\quad Test-batch statistics at evaluation & 0.9775 $\pm$ 0.0128 & 0.9998 & 0.0289 & +0.9318 (0.0625) \\
+\quad LayerNorm (trained separately) & 0.9776 $\pm$ 0.0160 & 0.9995 & 0.0273 & +0.9319 (0.0625) \\
+\addlinespace
+\multicolumn{5}{l}{\emph{CICIoMT2024, 6 of 20 malicious}} \\
+\quad As the pipeline runs it & 0.0879 $\pm$ 0.0689 & 0.8656 & 0.8976 & --- \\
+\quad Statistics re-estimated (validation split) & 0.9674 $\pm$ 0.0292 & 0.9978 & 0.0484 & +0.8796 (0.0625) \\
+\quad Statistics re-estimated (2048 rows) & 0.9670 $\pm$ 0.0307 & 0.9979 & 0.0496 & +0.8791 (0.0625) \\
+\quad Test-batch statistics at evaluation & 0.9673 $\pm$ 0.0309 & 0.9974 & 0.0484 & +0.8794 (0.0625) \\
+\quad LayerNorm (trained separately) & 0.9838 $\pm$ 0.0021 & 0.9997 & 0.0164 & +0.8959 (0.0625) \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize Every row of a block except the last is the \emph{same trained weights}: no retraining, and no learned parameter is changed. With no attacker, re-estimation closes 100.1\% of the gap on CICIoMT2024 and 93.9\% on CICIoT2023-std, and in neither case is the remainder distinguishable from LayerNorm ($p$ = 1.0000 and $p$ = 0.6250): the missing statistics account for essentially the whole collapse. Under attack the two remedies part company: LayerNorm is ahead by $+0.0163$ on CICIoMT2024 and $+0.2906$ on CICIoT2023-std, in 5 and 5 of 5 seeds respectively. Re-estimation is therefore a diagnostic and a fallback, not a substitute for a normalizer that does not lose its statistics.
+\end{table*}

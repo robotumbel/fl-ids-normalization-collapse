@@ -1,0 +1,65 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, these results or the balanced benchmark, please
+  cite both the software (this file) and the accompanying paper (the
+  preferred-citation entry below).
+title: >-
+  Replication package: Unestimated Normalization Statistics Silently Break
+  Federated Intrusion-Detection Baselines
+abstract: >-
+  Code, pre-registered protocol and raw per-seed results for a study of a
+  silent failure mode in federated learning for intrusion detection. A server
+  that aggregates model parameters rather than the full model state never
+  receives BatchNorm's running statistics, because those are buffers; the
+  global model therefore normalizes with its initialization while the affine
+  parameters were fitted against per-client batch statistics and then averaged.
+  The decision threshold is misplaced while the ranking stays intact, so MCC
+  collapses toward zero while ROC-AUC stays near 0.99. The package includes the
+  one-line diagnostic, three remedies, a within-dataset prevalence sweep, a
+  re-evaluation of six aggregation rules under the corrected protocol, and a
+  reporting-practice audit of the FL-IDS poisoning-defense literature.
+type: software
+version: 1.0.0
+date-released: '2026-11-30'
+license: MIT
+license-url: 'https://opensource.org/licenses/MIT'
+authors:
+  - family-names: Kurniabudi
+    affiliation: >-
+      Master's Program in Information Systems, Universitas Dinamika Bangsa,
+      Jambi, Indonesia
+    email: kurniabudi@unama.ac.id
+  - family-names: Winanto
+    given-names: Eko Arip
+    affiliation: >-
+      Computer Engineering, Universitas Dinamika Bangsa, Jambi, Indonesia
+keywords:
+  - federated learning
+  - intrusion detection
+  - batch normalization
+  - threshold calibration
+  - class imbalance
+  - data poisoning
+  - Byzantine-robust aggregation
+  - reproducibility
+  - pre-registration
+  - CICIoT2023
+repository-code: 'https://example.invalid/REPLACE-WITH-REPOSITORY-URL'
+preferred-citation:
+  type: article
+  title: >-
+    Unestimated Normalization Statistics Silently Break Federated
+    Intrusion-Detection Baselines: a Diagnostic, a Remedy, and What It Changes
+    in Poisoning-Defense Evaluation
+  authors:
+    - family-names: Kurniabudi
+      affiliation: >-
+        Master's Program in Information Systems, Universitas Dinamika Bangsa,
+        Jambi, Indonesia
+      email: kurniabudi@unama.ac.id
+    - family-names: Winanto
+      given-names: Eko Arip
+      affiliation: >-
+        Computer Engineering, Universitas Dinamika Bangsa, Jambi, Indonesia
+  year: 2026
+  status: submitted

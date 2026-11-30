@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\caption{The global model's BatchNorm statistics are never estimated. All five rows except the last are the \emph{same trained weights}: no retraining, and no learned parameter is changed. CICIoT2023-bal, FedAvg, no attacker, Non-IID $\alpha=0.5$, 15 rounds, 5 seeds.}
+\label{tab:recalib}
+\centering
+\footnotesize
+\begin{tabular}{lcccr}
+\toprule
+Evaluation of the global model & MCC & ROC-AUC & FPR & $\Delta$ MCC vs.\ row 1 ($p$) \\
+\midrule
+BatchNorm, as the pipeline runs it & 0.0335 $\pm$ 0.1168 & 0.8047 & 0.9727 & --- \\
+BatchNorm, statistics re-estimated on validation split & 0.5922 $\pm$ 0.1313 & 0.9320 & 0.3505 & +0.5587 (0.0625) \\
+BatchNorm, statistics re-estimated on 2048 rows & 0.5958 $\pm$ 0.1184 & 0.9320 & 0.3492 & +0.5623 (0.0625) \\
+BatchNorm, test-batch statistics at evaluation & 0.5919 $\pm$ 0.1337 & 0.9309 & 0.3490 & +0.5583 (0.0625) \\
+LayerNorm (trained separately) & 0.7049 $\pm$ 0.0107 & 0.9348 & 0.0644 & +0.6713 (0.0625) \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize Re-estimating the statistics closes 83.2\% of the gap to LayerNorm ($+0.5587$ of $+0.6713$) and leaves a residual of $+0.1126$ ($p$ = 0.1250), which is not attributable to the statistics. Three independent ways of supplying statistics agree to within $0.004$ MCC. After training, every BatchNorm layer still reports unit variance and a zero batch count, i.e. the initialization.
+\end{table*}

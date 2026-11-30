@@ -1,0 +1,37 @@
+\begin{table*}[!t]
+\caption{Uncorrected (BatchNorm) protocol. Columns 2--5 are the \textbf{no-attack control arm}; the last three compare it with the attack arm. The gap column is the conventional defense-versus-FedAvg difference, computed here with \emph{no attacker present}, and is the quantity the literature attributes to poisoning resistance.}
+\label{tab:control}
+\centering
+\begin{tabular}{lccccrr}
+\toprule
+& \multicolumn{4}{c}{No attacker (0/20 malicious)} & \multicolumn{2}{c}{} \\
+\cmidrule(lr){2-5}
+Aggregation & MCC & ROC-AUC & Accuracy & MCC (6/20) & Gap & $p$ \\
+\midrule
+\multicolumn{7}{l}{\textit{CICIoT2023-bal} ($n=10$ seeds)} \\
+  \quad FedAvg & 0.0592 $\pm$ 0.1471 & 0.8210 & 0.5255 & 0.1452 & -- & -- \\
+  \quad Multi-Krum & 0.0996 $\pm$ 0.2275 & 0.8353 & 0.5433 & 0.2743 & +0.0404 & 0.4609 \\
+  \quad Trimmed mean & 0.0890 $\pm$ 0.1684 & 0.8086 & 0.5355 & 0.2111 & +0.0298 & 0.3750 \\
+  \quad FLTrust & 0.0234 $\pm$ 0.0741 & 0.8013 & 0.5110 & 0.2145 & -0.0358 & 0.4375 \\
+  \quad FLAME & 0.0341 $\pm$ 0.1527 & 0.7895 & 0.5184 & 0.1693 & -0.0251 & 0.8125 \\
+  \quad Trajectory-based & 0.1012 $\pm$ 0.1773 & 0.8103 & 0.5409 & 0.2429 & +0.0420 & 0.1562 \\
+  \quad \textit{Friedman, no attack} & \multicolumn{6}{l}{$\chi^2 = 4.03$, $p = 0.5452$} \\
+\multicolumn{7}{l}{\textit{CICIoMT2024} ($n=10$ seeds)} \\
+  \quad FedAvg & 0.0370 $\pm$ 0.0623 & 0.9789 & 0.9409 & 0.1021 & -- & -- \\
+  \quad Multi-Krum & 0.5681 $\pm$ 0.2543 & 0.9941 & 0.9630 & 0.4659 & +0.5312 & 0.0020 \\
+  \quad Trimmed mean & 0.2427 $\pm$ 0.2626 & 0.9909 & 0.9481 & 0.4472 & +0.2057 & 0.0312 \\
+  \quad FLTrust & 0.2132 $\pm$ 0.2319 & 0.9816 & 0.9464 & 0.2658 & +0.1763 & 0.0156 \\
+  \quad FLAME & 0.1937 $\pm$ 0.1901 & 0.9819 & 0.9450 & 0.1945 & +0.1567 & 0.0156 \\
+  \quad Trajectory-based & 0.3950 $\pm$ 0.3702 & 0.9905 & 0.9575 & 0.5233 & +0.3580 & 0.0078 \\
+  \quad \textit{Friedman, no attack} & \multicolumn{6}{l}{$\chi^2 = 37.99$, $p = <0.001$} \\
+\multicolumn{7}{l}{\textit{CICIoT2023-std} ($n=5$ seeds)} \\
+  \quad FedAvg & 0.0000 $\pm$ 0.0000 & 0.9907 & 0.9766 & 0.1185 & -- & -- \\
+  \quad Multi-Krum & 0.3783 $\pm$ 0.3507 & 0.9565 & 0.9772 & 0.3095 & +0.3783 & 0.2500 \\
+  \quad Trimmed mean & 0.1248 $\pm$ 0.2394 & 0.9384 & 0.9776 & 0.2216 & +0.1248 & 0.5000 \\
+  \quad FLTrust & 0.1261 $\pm$ 0.2819 & 0.8617 & 0.9782 & 0.3840 & +0.1261 & 1.0000 \\
+  \quad FLAME & 0.0381 $\pm$ 0.0852 & 0.9804 & 0.9767 & 0.2008 & +0.0381 & 1.0000 \\
+  \quad Trajectory-based & 0.1546 $\pm$ 0.2780 & 0.9815 & 0.9777 & 0.2172 & +0.1546 & 0.5000 \\
+  \quad \textit{Friedman, no attack} & \multicolumn{6}{l}{$\chi^2 = 6.25$, $p = 0.2826$} \\
+\bottomrule
+\end{tabular}
+\end{table*}

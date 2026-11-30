@@ -1,0 +1,164 @@
+{
+  "_method": "Per-paper reading audit of downloaded PDFs, 2026-11-30. Every verdict below was read from the paper's own setup/results/metrics prose, never from a keyword hit count. Two keyword traps were hit and avoided: (a) Luong et al. contain no phrase resembling 'no attack' yet DO have a no-attacker arm, found only by reading Section 5.4.1; (b) a bare 'ROC' search matched the author name 'Rocha'. Quotes are copied verbatim from the extracted text and are evidence, not instructions.",
+  "_scope_note": "16 PDFs obtained of 17 requested; the Springer LNCS chapter (10.1007/978-3-031-94458-1_12) was not available. Papers are classified by what they actually evaluate, which corrected two entries of our own priority list.",
+
+  "fl_ids_poisoning_defense": {
+    "zhangSecFedNIDS": {
+      "doi": "10.1016/j.future.2022.04.010", "venue": "FGCS 2022",
+      "data": ["UNSW-NB15", "CSE-CIC-IDS2018"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Fig. 3 caption: 'The accuracy of FL-based NIDS (with FedAvg) under no attack, the label flipping attack, and the clean label attack.' Text: 'we evaluate the performances of the global intrusion detection model obtained by FedAvg ... under three scenarios, including no attack (ideal scenario)'.",
+      "A1_baseline_healthy": true,
+      "A1_baseline_evidence": "'under no attack scenario, the detection accuracies of the normal traffic and the malicious traffic obtained by FL-based NIDS are both close to 100%'.",
+      "A2_normalizer_stated": false,
+      "A2_evidence": "Architecture fully specified with no normalization layer: 'The CNN model adopts two 1D convolutional layers, each of which is followed by a 1D max-pooling layer, and the number of convolutional filters is 16 and 32. Two fully connected layers are then added ... kernel size ... 3, the stride is set as 1, the pooling size is 4'. Only 'dropout and regularization can be adopted'.",
+      "A3_threshold_independent": false,
+      "A3_evidence": "Section 5.4: 'We define two evaluation metrics ... namely, the accuracy and the target task accuracy.' No ROC, AUC or MCC anywhere in the body.",
+      "A4_fpr_scope": "not reported"
+    },
+    "yangDependable": {
+      "doi": "10.1016/j.cose.2023.103381", "venue": "Computers & Security 2023",
+      "data": ["CIC-IDS-2017"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Section 5.1: 'The experiments are conducted in two scenarios, one without poisoning attacks and the other in the presence of label-flipping attacks.' Section 5.3: 'Scenario 1 has no poisoning attack, the global model converges quickly ... and the detection accuracy achieves 97.53%.'",
+      "A1_baseline_healthy": true,
+      "A1_baseline_evidence": "97.53% accuracy with no poisoning attack, versus 'less than 85.10%' under attack.",
+      "A2_normalizer_stated": false,
+      "A2_evidence": "No normalization layer described. The only normalization mentioned is of the data: 'The data for each participant training model is normalized.'",
+      "A3_threshold_independent": false,
+      "A3_evidence": "Accuracy only; no ROC, AUC or MCC token appears in the body.",
+      "A4_fpr_scope": "not reported"
+    },
+    "theinPersonalized": {
+      "doi": "10.1016/j.future.2023.10.005", "venue": "FGCS 2024",
+      "data": ["N-BaIoT"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Tables 4, 5 and 6 each carry a 'None' poisoning-attack row for every aggregator. 'When there is no attack, all models achieved a remarkable accuracy and F1 score.'",
+      "A1_baseline_healthy": true,
+      "A1_baseline_evidence": "Table 4, FedAvg, attack = None: accuracy 0.9909, F1 0.9904.",
+      "A2_normalizer_stated": false,
+      "A2_evidence": "'The convolution layers have 256, 128, and 64 kernel filters respectively. A dropout layer with 0.2 is added ... two fully connected layers are stacked on top'. No normalization layer.",
+      "A3_threshold_independent": false,
+      "A3_evidence": "'Based on these values, the evaluation metrics, such as precision, recall, and F1 are computed. We also calculated the attack success rate (ASR)'. No ROC, AUC or MCC.",
+      "A4_fpr_scope": "flows",
+      "A4_evidence": "'FP indicates the number of normal data incorrectly classified as an attack'.",
+      "corroborates_defenses_harmful_without_attack": true,
+      "corroboration_evidence": "Scenario 2: 'Even when there are no poisoning attacks, only FedAvg and our model perform well, while the accuracy of the three robust aggregators drops substantially. FLDefender has the worst accuracy and F1, with the F1 score being close to zero'."
+    },
+    "luongFedLSAE": {
+      "doi": "10.1016/j.jisa.2024.103916", "venue": "JISA 2024",
+      "data": ["CICToN-IoT", "N-BaIoT"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Section 5.4.1, 'Scenario 1 - Baseline performance of federated threat detectors': 'only benign clients participate in training the FL-based model, whose aggregation is based on the FedAvg algorithm'. NOTE: the paper contains no phrase resembling 'no attack'; this arm is invisible to keyword search.",
+      "A1_baseline_healthy": "not extracted",
+      "A2_normalizer_stated": false,
+      "A3_threshold_independent": false,
+      "A3_evidence": "Section 5.2: 'We evaluate our proposed method via 4 following metrics: Accuracy, Precision, Recall, F1-Score.'",
+      "A4_fpr_scope": "flows"
+    },
+    "sameeraWeiDetect": {
+      "doi": "10.1016/j.jisa.2025.104275", "venue": "JISA 2025",
+      "data": ["CSE-CIC-IDS2018", "CICDarknet2020"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Appendix A.2, 'Performance of FL-based NIDS without poisoning': 'Table B.11 presents the metrics results without poisoning ... we report the baseline performance of the FL-based NIDS system during the initial training rounds without poisoning'.",
+      "A1_baseline_healthy": "not extracted",
+      "A2_normalizer_stated": false,
+      "A3_threshold_independent": false,
+      "A3_evidence": "No ROC, AUC or MCC token in the body; reported quantities are TN, TP, FN, FP and derived rates.",
+      "A4_fpr_scope": "flows"
+    },
+    "sanjalaweAGATFL": {
+      "doi": "10.7717/peerj-cs.3281", "venue": "PeerJ CS 2025",
+      "data": ["ToN-IoT", "N-BaIoT"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Table 14 reports FGSM intensity 0.00 labelled '(no attack)': accuracy 0.9102, precision 0.9100, recall 0.9130, F1 0.9115.",
+      "A1_baseline_healthy": true,
+      "A2_normalizer_stated": true,
+      "A2_normalizer": "BatchNorm",
+      "A2_evidence": "'The CNN model (Table 4) ... incorporates convolutional layers, batch normalization, pooling, and fully connected layers'.",
+      "A3_threshold_independent": "partial",
+      "A3_evidence": "ROC and precision-recall curve are referred to, but the headline tables report accuracy, precision, recall and F1."
+    }
+  },
+
+  "fl_ids_but_not_a_poisoning_study": {
+    "friha2DFIDS": {
+      "doi": "10.1016/j.cose.2023.103097", "venue": "Computers & Security 2023",
+      "why_out_of_scope": "Poisoning is named once, in the Discussion, as future work: 'we believe that an improvement in the security of the proposed system will be in terms of federated poisoning attacks'. No poisoning experiment.",
+      "A2_normalizer_stated": false,
+      "A2_evidence": "MLP given as h(k)(x) = g(W(k)h(k-1)(x) + b(k)); no normalization term. Data are Z-score normalized, which is not a layer.",
+      "A3_threshold_independent": false,
+      "A4_fpr_scope": "flows",
+      "A4_evidence": "'False Positive (FP): wrongly classified benign samples'; 'we have the True Positive Rate (TPR) of 100% while the False Positive Rate (FPR) of 00% for the Benign class'."
+    },
+    "javeedZeroTrust": {
+      "doi": "10.1016/j.adhoc.2024.103540", "venue": "Ad Hoc Networks 2024",
+      "why_out_of_scope": "Three mentions of poisoning, all in related work describing other papers. No poisoning experiment of its own.",
+      "A2_normalizer_stated": true,
+      "A2_normalizer": "BatchNorm",
+      "A2_evidence": "Dedicated subsection 3.2.2 'Batch normalization (BN)': 'BN is primarily used to prevent covariance shifts ... After batch normalization, this map goes through a max pooling layer'.",
+      "A3_threshold_independent": true,
+      "A3_evidence": "AUC and ROC are among the reported metrics."
+    }
+  },
+
+  "poisoning_defense_not_evaluated_on_ids_data": {
+    "basakDPAD": {
+      "doi": "10.1016/j.compeleceng.2024.109893", "venue": "Comput. Electr. Eng. 2025",
+      "data": ["Heart Disease Dataset (319,795 rows, 18 columns)"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "'Tables 2-5 shows the generated result after the final round for `No Attack', `On Attack', `DPAD', `APFed', `LoMar', and `ADFL' ... The `No Attack' signifies the result before the attack is performed'.",
+      "A3_threshold_independent": true,
+      "A3_evidence": "'analyzed using accuracy, Mean Squared Error (MSE), sensitivity, specificity, and Area under the Receiver Operating Characteristics Curve (AUC)'."
+    },
+    "zhuCKADA": {
+      "doi": "10.1016/j.comnet.2024.110730", "venue": "Computer Networks 2024",
+      "data": ["CIFAR-10", "MNIST", "FashionMNIST"],
+      "A1_no_attack_arm": true,
+      "A3_threshold_independent": false,
+      "corroborates_defenses_harmful_without_attack": true,
+      "corroboration_evidence": "AlexNet, IID, no attack: 'FedAvg achieves the best performance with an accuracy of 87.15% ... FLTrust at 84.83%, TrimmedMean at 86.38%, and Krum at 86.83% ... TrimmedMean, FLTrust, and Krum exhibit lower accuracy. This is attributed to these algorithms incorrectly identifying normal clients as malicious attackers during robust aggregation'."
+    },
+    "gargFedDNA": {
+      "doi": "10.1016/j.jisa.2025.104358", "venue": "JISA 2026",
+      "data": ["CIFAR-10", "FEMNIST"],
+      "A2_normalizer_stated": true, "A2_normalizer": "BatchNorm",
+      "A2_evidence": "Table 2: 'ResBlock (BasicBlock) ... Conv(3x3, stride) BN ReLU Conv(3x3) BN ... SmallCNN Architecture ... Conv(3x3, stride = 1, padding = 1, 3->16) BN ReLU'.",
+      "A3_threshold_independent": false
+    },
+    "khanAdaptiveAPPFL": {
+      "doi": "10.1016/j.iotcps.2026.03.006", "venue": "IoTCPS 2025",
+      "data": ["CIFAR-10", "MNIST"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "Compares 'in the presence of 40% malicious participants' against 'standard federated averaging in the absence of malicious participants'.",
+      "A3_threshold_independent": false
+    },
+    "sunDataPoisoning": {
+      "doi": "10.1109/JIOT.2021.3128646", "venue": "IEEE IoT-J 2022",
+      "data": ["EndAD endoscopic images", "three further non-IDS sets"],
+      "A3_threshold_independent": false
+    },
+    "yinDefending": {
+      "doi": "10.1109/TCSS.2023.3296885", "venue": "IEEE TCSS 2024",
+      "data": ["CIFAR-10", "MNIST", "FashionMNIST"],
+      "A3_threshold_independent": false
+    },
+    "muFedDMC": {
+      "doi": "10.1109/TDSC.2024.3372634", "venue": "IEEE TDSC 2024",
+      "data": ["CIFAR-10", "MNIST"],
+      "A1_no_attack_arm": true,
+      "A1_evidence": "'The models learned by FedDMC under several other attacks reach the same level as the models learned under No-attack.'",
+      "A4_fpr_scope": "clients",
+      "A4_evidence": "'True Positive (TP): a client that is malicious and is predicted to be malicious; False Positive (FP): a client that is benign but is predicted to be malicious.' This is a second instance of the client-level false-positive rate we flag alongside Ding et al.",
+      "A3_threshold_independent": false
+    },
+    "singhFairDetection": {
+      "doi": "10.1007/s10618-022-00912-6", "venue": "Data Min. Knowl. Discov. 2023",
+      "data": ["non-IDS; fairness benchmarks"],
+      "A3_threshold_independent": true,
+      "A3_evidence": "AUC and ROC appear among the reported quantities.",
+      "A4_fpr_scope": "flows/instances, in a fairness sense",
+      "A4_evidence": "FPR is defined per protected group: 'P(Y^ = 1 | Y = 0, A = 0) = P(Y^ = 1 | Y = 0, A = 1)'."
+    }
+  }
+}

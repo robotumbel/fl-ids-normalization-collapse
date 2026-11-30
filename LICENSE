@@ -1,6 +1,7 @@
 MIT License
 
-Copyright (c) 2026 Eko Arip Winanto
+Copyright (c) 2026 Kurniabudi and Eko Arip Winanto
+Universitas Dinamika Bangsa, Jambi, Indonesia
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,31 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---------------------------------------------------------------------------
+Scope note
+
+The MIT licence above covers the SOFTWARE in this repository: the Python
+packages (data/, models/, federated/, defense/, evaluation/), the experiment
+drivers (experiments/), the diagnostics (diagnostics/), the benchmark build
+scripts (benchmark/) and the analysis script (analysis/).
+
+The NON-SOFTWARE content of this repository is released under the Creative
+Commons Attribution 4.0 International licence (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/):
+
+  PROTOCOL.md               the pre-registered protocol and its amendments
+  README.md                 this repository's documentation
+  results/*.json            the raw per-seed result files
+  tables/*.tex, tables/*.txt the generated tables and statistics log
+  audit/G5_DOI_LIST.md      the literature audit's acquisition list
+  results/paperA_g5_audit.json  the literature audit's verdicts
+
+The datasets used in the experiments are NOT part of this repository and are
+not licensed by us. CICIoT2023 and CICIoMT2024 remain subject to the terms of
+the Canadian Institute for Cybersecurity. The balanced benchmark is
+redistributed as a deterministic build script rather than as data.
+
+Quotations from third-party publications in results/paperA_g5_audit.json are
+short excerpts reproduced for the purpose of verifying the reported audit, and
+remain the property of their respective copyright holders.
