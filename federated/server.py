@@ -113,6 +113,9 @@ class FLServer:
                 client_indices=selected_idx.tolist(),
                 true_malicious=true_labels,
                 round_idx=round_idx,
+                local_epochs=local_epochs,
+                batch_size=batch_size,
+                learning_rate=learning_rate,
                 **kwargs
             )
             weights     = agg_result.get("weights", None)

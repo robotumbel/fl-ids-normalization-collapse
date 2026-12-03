@@ -1,0 +1,55 @@
+{
+  "title": "Replication package: SANE, a calibration-aware framework for evaluating poisoning defenses in federated learning-based intrusion detection",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.1.0",
+  "publication_date": "2026-12-01",
+  "language": "eng",
+  "description": "<p>Code, dated protocol and raw per-seed results for a study of why the canonical poisoning-defense comparison in federated intrusion detection does not establish what it is taken to establish.</p><p>The collapse that motivates those defenses is fully present with zero attackers, and it is not a failure to learn: the model ranks at ROC-AUC 0.99 and decides at chance, so what collapses is the decision threshold. Two conditions displace it and either alone suffices. The first is an implementation detail: in PyTorch <code>model.parameters()</code> excludes buffers, and BatchNorm's <code>running_mean</code>, <code>running_var</code> and <code>num_batches_tracked</code> are buffers, so a server that aggregates parameters never receives them and every normalization layer of the global model still reports its initialization after training. The second is extreme class prevalence read at a fixed 0.5 cut. An identification control that moves the threshold on otherwise untouched weights separates the two.</p><p>The package contains the one-line diagnostic, three remedies (aggregate the full state, use a client-independent normalizer, or re-estimate the statistics post hoc from 2048 held-out rows), the threshold control, a within-dataset class-prevalence sweep, a re-evaluation of six aggregation rules under the corrected protocol with escalation to ten seeds, a defense-hyperparameter fidelity table recording three deviations we found in our own first implementation and corrected, and a reporting-practice audit of the FL-IDS poisoning-defense literature with the establishing sentence behind every coded value.</p><p>Every table in the paper is regenerated from the included raw per-seed result files by a single script. The datasets themselves are not redistributed; the balanced CICIoT2023 benchmark ships as a deterministic build script.</p>",
+  "creators": [
+    {
+      "name": "Kurniabudi",
+      "affiliation": "Master's Program in Information Systems, Universitas Dinamika Bangsa, Jambi, Indonesia"
+    },
+    {
+      "name": "Winanto, Eko Arip",
+      "affiliation": "Computer Engineering, Universitas Dinamika Bangsa, Jambi, Indonesia"
+    }
+  ],
+  "keywords": [
+    "federated learning",
+    "intrusion detection",
+    "batch normalization",
+    "threshold calibration",
+    "class imbalance",
+    "data poisoning",
+    "Byzantine-robust aggregation",
+    "reproducibility",
+    "CICIoT2023",
+    "CICIoMT2024",
+    "evaluation methodology"
+  ],
+  "grants": [],
+  "notes": "Funded by Universitas Dinamika Bangsa, Jambi, Indonesia. Code is released under the MIT licence; the protocol, audit verdicts, generated tables and raw result files are released under CC BY 4.0.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/robotumbel/fl-ids-normalization-collapse",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.3390/s23135941",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1038/s41598-024-70375-w",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    }
+  ]
+}

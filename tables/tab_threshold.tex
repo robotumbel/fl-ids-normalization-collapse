@@ -1,0 +1,28 @@
+\begin{table*}[pos=tbp,width=\FullWidth]
+\caption{The threshold control. FedAvg, no attacker, Non-IID $\alpha = 0.5$, 15 rounds, 5 seeds. The question is which single intervention repairs the collapsed model: supplying the normalization statistics that aggregation never transfers, or moving the decision threshold.}
+\label{tab:threshold}
+\centering
+\footnotesize
+\begin{tabular}{lccr}
+\toprule
+Evaluation of the global model & MCC & FPR & $\Delta$ MCC vs. row 1 \\
+\midrule
+\multicolumn{4}{l}{\emph{CICIoT2023-bal, 50.00\% benign, $n=5$}} \\
+\quad BatchNorm as the pipeline runs it, threshold $0.5$ & 0.0335 $\pm$ 0.1305 & 0.9727 & +0.0000 \\
+\quad BatchNorm untouched, threshold moved & 0.6196 $\pm$ 0.0464 & 0.0060 & +0.5860 \\
+\quad BatchNorm statistics re-estimated, threshold $0.5$ & 0.5958 $\pm$ 0.1324 & 0.3492 & +0.5623 \\
+\quad statistics re-estimated \emph{and} threshold moved & 0.6978 $\pm$ 0.0280 & 0.1079 & +0.6643 \\
+\quad LayerNorm, threshold $0.5$ & 0.7049 $\pm$ 0.0119 & 0.0644 & +0.6713 \\
+\quad LayerNorm, threshold moved & 0.7112 $\pm$ 0.0059 & 0.0848 & +0.6777 \\
+\addlinespace
+\multicolumn{4}{l}{\emph{CICIoT2023-std, 2.34\% benign, $n=5$}} \\
+\quad BatchNorm as the pipeline runs it, threshold $0.5$ & 0.0000 $\pm$ 0.0000 & 1.0000 & +0.0000 \\
+\quad BatchNorm untouched, threshold moved & 0.7038 $\pm$ 0.0276 & 0.0627 & +0.7038 \\
+\quad BatchNorm statistics re-estimated, threshold $0.5$ & 0.4358 $\pm$ 0.0867 & 0.7787 & +0.4358 \\
+\quad statistics re-estimated \emph{and} threshold moved & 0.7392 $\pm$ 0.0067 & 0.0458 & +0.7392 \\
+\quad LayerNorm, threshold $0.5$ & 0.4582 $\pm$ 0.1610 & 0.7293 & +0.4582 \\
+\quad LayerNorm, threshold moved & 0.7193 $\pm$ 0.0134 & 0.0284 & +0.7193 \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize Every arm within a block is the \emph{same trained weights}; nothing is retrained and no learned parameter is changed. The threshold is chosen by Youden's $J$ on 2048 held-out rows and never on the test split. On the imbalanced benchmark, moving the threshold alone on the untouched broken model beats supplying the missing statistics by $+0.2680$ MCC, [+0.2126, +0.3234], in 5 of 5 seeds; and once the threshold is set, a model whose buffers are still at their initialization is equivalent to a LayerNorm model within our declared margin of $0.05$ MCC ($+0.0155$, [-0.0020, +0.0330], TOST $p$ = 0.0121). On the balanced benchmark the two interventions compared directly are inconclusive rather than equivalent ($+0.0238$, [-0.0899, +0.1379], TOST $p$ = 0.3564), while the normalizer still matters after the threshold is fixed ($+0.0917$, [+0.0660, +0.1314]). Table~\ref{tab:factorial} reads the four BatchNorm arms as the $2\times 2$ factorial they form: both interventions have a real main effect and they are near-substitutes.
+\end{table*}

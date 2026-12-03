@@ -145,8 +145,8 @@ def build_server(
     elif method == "FLAME":
         return FLAMEServer(
             **kwargs,
-            noise_multiplier=FLAME_CONFIG.noise_multiplier,
-            eps_dbscan=0.5, min_samples=FLAME_CONFIG.min_cluster_size
+            noise_lambda=FLAME_CONFIG.noise_lambda,
+            min_cluster_size=FLAME_CONFIG.min_cluster_size
         )
     else:
         raise ValueError(f"Unknown method: {method}")

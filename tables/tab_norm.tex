@@ -1,4 +1,4 @@
-\begin{table}[!t]
+\begin{table*}[pos=tbp,width=\FullWidth]
 \caption{The decisive experiment. FedAvg, \textbf{zero malicious clients}, exactly balanced CICIoT2023, 5 seeds, 15 rounds. Only the normalization layer changes. Both client-independent replacements recover the task under both partitionings, to within noise of the centralized ceiling of $0.7192$ on the identical data and model, and each reduces across-seed variance by one to two orders of magnitude.}
 \label{tab:norm}
 \centering
@@ -15,4 +15,4 @@ Dirichlet $\alpha=0.5$ & LayerNorm & 0.7049 $\pm$ 0.0119 & 0.9348 & 0.8440 & 0.0
 \bottomrule
 \end{tabular}
 \par\medskip\footnotesize Dirichlet sweep, BatchNorm, same configuration: $\alpha=0.1$: 0.1190; $\alpha=5.0$: 0.0302; IID: 0.0549.
-\end{table}
+\end{table*}

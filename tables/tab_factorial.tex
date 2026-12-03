@@ -1,0 +1,28 @@
+\begin{table*}[pos=tbp,width=\FullWidth]
+\caption{The threshold control read as the $2\times 2$ factorial it is: the two interventions of Table~\ref{tab:threshold} crossed, with each effect estimated on paired seeds.}
+\label{tab:factorial}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Effect & Estimate & 95\% CI & $p$ & Verdict \\
+\midrule
+\multicolumn{5}{l}{\emph{CICIoT2023-bal, $n=5$}} \\
+\quad Threshold, main effect & +0.3440 & [+0.3216, +0.3692] & 0.0625 & difference \\
+\quad Statistics, main effect & +0.3202 & [+0.1917, +0.4234] & 0.0625 & difference \\
+\quad Threshold $\times$ statistics & -0.4840 & [-0.6186, -0.2893] & 0.0625 & difference \\
+\quad \emph{simple effect of the threshold} & & & & \\
+\qquad with the statistics at initialization & +0.5860 & & & \\
+\qquad with the statistics re-estimated & +0.1020 & & & \\
+\addlinespace
+\multicolumn{5}{l}{\emph{CICIoT2023-std, $n=5$}} \\
+\quad Threshold, main effect & +0.5036 & [+0.4783, +0.5290] & 0.0625 & difference \\
+\quad Statistics, main effect & +0.2356 & [+0.2056, +0.2656] & 0.0625 & difference \\
+\quad Threshold $\times$ statistics & -0.4004 & [-0.4896, -0.3289] & 0.0625 & difference \\
+\quad \emph{simple effect of the threshold} & & & & \\
+\qquad with the statistics at initialization & +0.7038 & & & \\
+\qquad with the statistics re-estimated & +0.3034 & & & \\
+\bottomrule
+\end{tabular}
+\par\medskip\footnotesize Effects are paired per seed on the \emph{same trained weights}. Intervals are percentile bootstrap intervals (20000 resamples) on the mean paired difference; $p$ is a two-sided Wilcoxon signed-rank test. The verdict column reports a two-one-sided-test (TOST) equivalence decision at a declared margin of $0.05$ MCC: \emph{difference} when the interval excludes zero, \emph{equivalent} when TOST rejects both one-sided hypotheses, and \emph{inconclusive} when the data support neither conclusion. At $n=5$ most cells can only be inconclusive, which is why we do not read a non-significant test as evidence of no difference.
+\end{table*}

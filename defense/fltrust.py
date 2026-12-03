@@ -61,8 +61,12 @@ class FLTrustServer(FLServer):
         **kwargs
     ) -> Dict:
         # ── 1. Compute server's own gradient update on root dataset ──────────
+        # local_epochs is a NAMED parameter of FLServer.run(), so it never
+        # arrives in **kwargs; without the explicit pass-through below the
+        # server trained its root model for one epoch against the clients'
+        # three. The server loop now forwards it.
         server_delta = self._compute_server_delta(
-            local_epochs=kwargs.get("local_epochs", 1),
+            local_epochs=kwargs.get("local_epochs", 3),
             batch_size=kwargs.get("batch_size", 256)
         )
 
@@ -89,6 +93,16 @@ class FLTrustServer(FLServer):
         ts_sum = trust_scores.sum() + 1e-8
         weights = (trust_scores / ts_sum).tolist()
 
+        # The FLTrust update is the trust-weighted mean of the MAGNITUDE-
+        # NORMALISED deltas, not of the raw ones:
+        #     g = ( sum_i TS_i * (||g_0||/||g_i||) * g_i ) / sum_i TS_i
+        # scaled_deltas already carries TS_i * (||g_0||/||g_i||) * g_i.
+        if scaled_deltas:
+            agg = torch.stack(scaled_deltas).sum(dim=0) / float(ts_sum)
+        else:
+            agg = torch.zeros_like(server_flat)
+        self._fltrust_agg = agg.detach().cpu()
+
         # ── 4. Detect suspicious clients (trust score ≤ threshold) ───────────
         detected = [trust_scores[i] <= self.cos_thresh for i in range(n)]
 
@@ -96,7 +110,22 @@ class FLTrustServer(FLServer):
             "weights":            weights,
             "trust_scores":       trust_scores.tolist(),
             "detected_malicious": detected,
+            "_agg_delta":         self._fltrust_agg,
         }
+
+    def _apply_aggregated_update(self, deltas, weights):
+        """Apply the FLTrust update: magnitude-normalised, trust-weighted.
+
+        Without this override the base class averages the RAW deltas, which
+        discards the magnitude normalisation that defines the rule.
+        """
+        agg = getattr(self, "_fltrust_agg", None)
+        if agg is None:
+            return super()._apply_aggregated_update(deltas, weights)
+        agg = torch.nan_to_num(agg.to(self.device),
+                               nan=0.0, posinf=0.0, neginf=0.0)
+        flat = self.global_model.get_flat_params()
+        self.global_model.set_flat_params(flat + agg)
 
     def _compute_server_delta(
         self,

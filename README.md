@@ -1,9 +1,13 @@
-# Unestimated Normalization Statistics Silently Break Federated Intrusion-Detection Baselines
+# SANE: calibration-aware evaluation of poisoning defenses in FL-IDS
 
-Code, pre-registered protocol and raw per-seed results for the paper
-*Unestimated Normalization Statistics Silently Break Federated
-Intrusion-Detection Baselines: a Diagnostic, a Remedy, and What It Changes in
-Poisoning-Defense Evaluation* (Kurniabudi and Winanto).
+Code, dated protocol and raw per-seed results for the paper
+*SANE: A Calibration-Aware Framework for Evaluating Poisoning Defenses in
+Federated Learning-Based Intrusion Detection* (Kurniabudi and Winanto).
+
+The protocol is a dated file and each amendment carries the date on which it
+was made, but those dates are ours: this repository is published as a
+snapshot, so the version history does not independently attest them. It is
+not a deposit in an external registry, and the paper says so.
 
 Every number in every table of the paper is produced by
 `analysis/make_paperA_tables.py` from the files in `results/`. Nothing is
@@ -79,7 +83,7 @@ tables/                   the generated LaTeX tables and stats_paperA.txt,
                           as they appear in the submitted paper
 audit/                    the literature audit's DOI list (the verdicts are
                           results/paperA_g5_audit.json, read by the generator)
-PROTOCOL.md               the pre-registration, with all three amendments
+PROTOCOL.md               the dated protocol, with all four amendments
 ```
 
 ## Reproducing the tables without re-running anything
@@ -106,7 +110,7 @@ every per-seed value quoted anywhere in the paper.
 | `experiments/run_grid_paperA10.py` | the same cells at 10 seeds (these override the 5-seed ones) |
 | `experiments/run_grid_paperA_ln.py` | corrected (LayerNorm) protocol — `tab_corrected`, `tab_asb` |
 | `experiments/run_grid_paperA_rev.py` | reverse flip direction — `tab_reverse`, `tab_asbrev` |
-| `experiments/run_grid_paperA_rev10.py` | the pre-registered escalation to 10 seeds — `tab_rev10` |
+| `experiments/run_grid_paperA_rev10.py` | the protocol's escalation to 10 seeds — `tab_rev10` |
 | `experiments/run_g1_bnbuffer.py` | the mechanism: statistics supplied post hoc — `tab_recalib` |
 | `experiments/run_g1b_recalib.py` | the same on two further benchmarks, both arms — `tab_recalib2` |
 | `experiments/run_g2_prevalence.py` | within-dataset prevalence sweep — `tab_prevsweep` |
@@ -183,7 +187,7 @@ before each run, and three amendments that each narrowed our own claims:
    refuted it;
 2. it was then attributed to client heterogeneity; the IID arm refuted it;
 3. the attack's effect was claimed to be monotone in benign prevalence; our own
-   pre-registered falsification rule fired on the within-dataset sweep, and the
+   protocol's falsification rule fired on the within-dataset sweep, and the
    claim was withdrawn.
 
 It also records that the only result favourable to the authors' own prior

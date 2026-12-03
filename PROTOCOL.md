@@ -1411,3 +1411,723 @@ the control arm". The defensible thesis is now narrower and, we think, better:
 Claim 1 is the paper. Claims 2-5 support it. The title should probably lose
 "Poisoning-Defense Evaluation" framing in favour of the normalization
 mechanism. NOT changed unilaterally; user decides.
+
+---
+
+## 23. PRESENTATION OVERHAUL (2026-11-30, after user review)
+
+User raised three defects and later asked to match the style of their own
+published paper (PAVE, doi pending, same second author).
+
+### 23.1 Margin overflow -- ROOT CAUSE FOUND
+
+The Elsevier `cas-dc` class REDEFINES `figure`/`table` so the optional
+argument is a KEY-VALUE list, not a float specifier:
+
+    \RenewDocumentEnvironment { figure } { O{} }
+      ... \keys_set:nn { cas / fig } { #1 }
+          \csxdef{fps@figure}{\l_fig_pos_tl}
+          \@float{figure}          % no specifier passed
+
+So `[!t]`, `[htbp]`, `[!tbp]` are parsed as keys, the position comes out
+EMPTY, and LaTeX warns "No positions in optional float specifier. Default
+added (so using `')" and defers the float to the end of the document. This is
+why all seven figures piled on pages 19-21.
+
+Correct syntax: `[pos=tbp]`, and for starred environments
+`[pos=tbp,width=\FullWidth]` (figure*: `width=\textwidth`) -- the starred
+defaults are `O{width=...}`, so passing only `pos=` SILENTLY DROPS THE WIDTH.
+
+Reproduced in a 12-line minimal document before fixing. Dead ends ruled out
+first, each tested: raising topnumber/totalnumber/textfraction (no effect),
+removing stfloats (no effect), removing the unused `algorithm`/`algorithmic`
+packages (no effect, but they were genuinely unused and stayed removed),
+redefining \fps@figure in the preamble and in \AtBeginDocument (no effect,
+because the class recomputes it per environment).
+make_paperA_tables.py now emits the class syntax. Figures now land on pages
+5-12. Specifier warnings: 0.
+
+Two visible overflows also fixed: tab_prevalence / tab_norm / tab_asb were
+single-column `table` in a two-column class and ran off the page edge (129.8,
+105.7, 54.3 pt) -> `table*`; and the ASB equation overflowed its column into
+the neighbouring table -> rewritten with `split` and shorter subscripts.
+
+### 23.2 Figures: 1 -> 7
+
+New make_paperA_figures.py reads the SAME JSON the tables read, so a figure
+and its table cannot disagree. Four data figures (prevalence dose-response,
+mechanism recovery, round horizon, defenses on a clean task) plus two TikZ
+schematics (research design, mechanism) plus the existing rank-vs-decide.
+Nine tables moved to a new appendix "Full numerical results" so the body is
+figure-led. Repo now ships the figure generator and all 13 figures.
+
+### 23.3 Style alignment with PAVE
+
+Differences measured against the published paper, then closed:
+- citations: paperA used `\usepackage[numbers]{natbib}` with the author-year
+  `cas-model2-names` bst, rendering `[19]` where PAVE renders
+  `(Wong et al., 2020)`. `[numbers]` dropped.
+- named framework: PAVE has one, this paper had none. Named SANE
+  (Statistics-Aware Normalization Evaluation), defined in Sec 4, used in the
+  abstract, highlights, contributions and conclusion. CAVE was rejected as too
+  close to PAVE to be read as anything but a typo.
+- highlights: PAVE has a Highlights page, this paper had none. Added, five
+  bullets, same shape. NOTE: the environment expands \prelimstitle, so it must
+  sit AFTER the title declarations, immediately before \maketitle.
+- abstract: 470 -> ~310 words, restructured to PAVE's shape (untested
+  assumption -> "we propose X" with numeric scale -> "X revises standard
+  conclusions" with numbered findings -> closing contribution).
+- introduction: added PAVE's funnel opening with dense survey citations, and
+  "Objectives."/"Approach." paragraphs.
+- title: now "SANE: A Statistics-Aware Framework for Evaluating Poisoning
+  Defenses in Federated Learning-Based Intrusion Detection".
+
+### 23.4 TWO STALE CLAIMS CAUGHT WHILE REWRITING
+
+The abstract AND the introduction both still asserted that the attack's effect
+is "monotone in benign prevalence". Amendment 3 WITHDREW that claim when the
+pre-registered falsification rule fired on the G2 sweep (21.3). The body had
+been corrected; these two were not. Both removed. Only one mention survives,
+in the withdrawal sentence itself, which is correct.
+
+Lesson: when a pre-registered claim is withdrawn, grep the whole manuscript
+for its wording, not just the section that argued it.
+
+### 23.5 Bibliography 24 -> 38
+
+Nine surveys and the six audited FL-IDS defense papers were sitting uncited in
+refs_paperA.bib while the paper made claims about "this literature". The
+funnel opening cites them. A critique that cites none of its object is the
+first thing a reviewer attacks.
+
+### 23.6 State
+
+22 pages + Highlights page, 0 errors, 0 undefined citations, 0 float specifier
+warnings, 10 overfull boxes (largest is the 123.6pt cas-dc \maketitle internal
+artifact, verified by eye to be invisible on page 1; the rest are <= 11pt).
+Provenance audit: 7 of 184 prose figures not in stats_paperA.txt/tab_*.tex --
+five are the declared diagnostic-script exceptions, two (0.9102, 0.9904) are
+in results/paperA_g5_audit.json, which the paper names.
+Repo URL filled from the user: github.com/robotumbel/fl-ids-normalization-collapse
+Backups: paperA.tex.bak13 (pre-style), .bak14 (pre-title/intro).
+
+---
+
+## 24. ARS FIVE-SEAT PEER REVIEW (2026-12-01) -- UNANIMOUS MAJOR REVISION
+
+Full ARS `academic-paper-reviewer` run. Phase 0 configured four cards; Phase 1
+ran five role-separated seats (Journal-Fit for Array, Methodology, Domain,
+Perspective, Devil's Advocate) with no cross-referencing. Every checkable
+claim below was VERIFIED by me against the code or the manuscript before
+being accepted; the ones that failed verification are recorded as rejected.
+
+All five seats: **Major Revision**. None recommended reject; none recommended
+accept.
+
+### 24.1 BLOCKING: three of five defenses are not the rules they name
+
+Raised by R2 (Domain). All three verified by reading the code.
+
+**FLTrust is not FLTrust.** `defense/fltrust.py` builds `scaled_deltas` with
+the magnitude normalisation `(d_flat / d_norm) * server_norm` that DEFINES the
+rule (Cao et al., NDSS), then never returns it; and `FLTrustServer` never
+overrode `_apply_aggregated_update`, so the base class applied a trust-
+weighted average of RAW deltas. Verified: the `return` at fltrust.py:95 emits
+only weights / trust_scores / detected_malicious, and `grep
+_apply_aggregated_update defense/*.py` shows overrides in flame.py and
+trimmed_mean.py but NOT fltrust.py.
+  Consequence: FLTrust is the worst cell in the headline claim (FPR 0.4434,
+  -0.2102 MCC) and the abstract's "0.44 against 0.05" comes from it.
+
+**Second FLTrust defect, same file.** `aggregate()` read
+`kwargs.get("local_epochs", 1)`, but `local_epochs` is a NAMED parameter of
+`FLServer.run()` (server.py:63) and therefore never reaches `**kwargs`. The
+server trained its root model for 1 epoch against the clients' 3, every run.
+
+**FLAME uses DBSCAN, not HDBSCAN.** flame.py:4 docstring says HDBSCAN;
+flame.py:80 calls `DBSCAN(eps=0.5, min_samples=3)`. FLAME specifies
+`min_cluster_size = N/2 + 1`, which guarantees the accepted cluster is a
+majority; with `min_samples=3` a three-client cluster can be accepted as
+legitimate. This predicts exactly the instability we report (0.5030 +- 0.2457).
+`config.py:179` also names the field `min_cluster_size` while the value is
+passed to DBSCAN's `min_samples` -- different concepts.
+
+**Trimmed mean runs below its own guarantee.** `config.py:169 trim_ratio=0.1`
+trims 2 clients per side at n=20 while the threat model sets 6 malicious. Yin
+et al. require beta >= the Byzantine fraction (0.3), so the guarantee is void
+by construction and the rule's failure is predicted by its parameterisation.
+
+**Implication.** The claim "all five defenses are worse than FedAvg" cannot
+stand as written: a badly implemented baseline is the strongest alternative
+explanation for a negative result, and the manuscript reports no defense
+hyperparameter other than f=6, so a reader cannot see any of this. For a paper
+whose deliverable is a reporting checklist this is a failure to apply its own
+standard to itself.
+
+FIXED SO FAR (2026-12-01): fltrust.py now computes
+`agg = sum(scaled_deltas) / ts_sum`, returns it as `_agg_delta`, and overrides
+`_apply_aggregated_update`; server.py now forwards local_epochs, batch_size
+and learning_rate into `aggregate()`. All six defenses accept **kwargs, so the
+forwarding is safe. FLAME, trimmed mean, the re-run, and the manuscript
+numbers are NOT yet done.
+
+### 24.2 The framework does not contain its own central quantity
+
+Raised by EIC. Verified. SANE's five protocol items and the seven reporting
+requirements contain no item about the decision threshold, although the paper
+now says the threshold is what collapses and that one scalar moves MCC from
+0.0000 to 0.7038. The title promises a calibration-aware framework the
+normative content does not deliver. Remedy: a sixth SANE item and an eighth
+requirement -- report the operating threshold and how it was chosen on
+held-out data, and report metrics at 0.5 AND at the calibrated cut.
+
+### 24.3 The threshold table is a 2x2 factorial read as one contrast
+
+Raised by R1 (Methodology). Verified arithmetically from tab_threshold.
+Reading all four cells of CICIoT2023-std: main effect threshold +0.5036, main
+effect statistics +0.2356, interaction -0.4004. Statistics still add +0.0354
+AFTER the threshold is set (0.7392 vs 0.7038), and the threshold still matters
+on the balanced benchmark. So both of my paragraph headings overstate: "the
+threshold is the whole story" and "the normalizer is the whole story" are each
+false as written. Remedy: report the factorial (two main effects plus
+interaction, with CIs) and retitle both paragraphs.
+
+### 24.4 Equivalence inferred from failure-to-reject
+
+Raised by R1, echoed by DA. "Once the threshold is set, a model whose
+BatchNorm buffers are still at their initialization is not distinguishable
+from a LayerNorm model (+0.0155, p = 0.3125)" -- plus "indistinguishable from
+the full split, p = 0.6250" and "100.1% of the gap ... p = 1.0000". This is
+precisely the reading our own Threats section forbids for ASB. Remedy: TOST
+with a declared margin, or paired bootstrap CIs.
+
+### 24.5 Holm family never defined, and applied asymmetrically
+
+Raised by R1. Holm is applied to the 5-defense family in tab_bal10 and
+tab_rev10, but RQ3's "every defense significantly outperforms FedAvg" carries
+no correction at all although tab_control reports 15 comparable tests. Under
+Holm over 15 only Multi-Krum survives. Remedy: pre-specify the family, or use
+BH-FDR over the confirmatory set and report both.
+
+### 24.6 Other verified findings
+
+- Section 3.3 still derives the mechanism from averaging buffers ACROSS
+  clients, which Section 6.3 refutes (they are never transmitted). FIXED.
+- "Two amendments" where there are now four. FIXED.
+- tab_threshold's footnote contradicts the section prose. NOT yet fixed.
+- tab_recalib2's footnote still says "the whole collapse". NOT yet fixed.
+- "eight are poisoning defenses" carried seven citations. FIXED.
+- G6 driver and paperA_g6_threshold.json were missing from the replication
+  package while make_paperA_tables.py loads them, contradicting "every number
+  is produced by that script". FIXED.
+- Two SD computations used ddof=0 while the rest used ddof=1 (ratio exactly
+  sqrt(5/4), which is how R1 spotted it). FIXED, unified on sample SD.
+- README, CITATION.cff and .zenodo.json still carry the withdrawn title.
+  NOT yet fixed.
+- The 16-study audit is used as evidence but reported with no search strategy,
+  no eligibility criteria, a single rater and no inter-rater reliability,
+  while the paper demands reporting standards of others. NOT yet fixed.
+- "pre-registered" is claimed with no dated external registration; PROTOCOL.md
+  is a living file in the authors' own repo. NOT yet fixed.
+- R2: the Conclusion's claim that the reverse flip direction "is not evaluated
+  in this literature" is not supported by our own audit instrument, which
+  never coded flip direction for any study. NOT yet fixed.
+- R2: "and that pattern is common" (Sec 5.3) is an empirical prevalence claim
+  with no evidence, and contradicts Section 7. NOT yet fixed.
+
+### 24.7 Claims I checked and REJECTED
+
+- DA asserted the reverse-flip test was run "inside the broken-BN regime".
+  False: run_grid_paperA_rev.py explicitly installs LayerNorm. The FPR 0.797
+  it cites is the LayerNorm residual prevalence problem.
+- (From the earlier internal council) Executor and Expansionist asserted that
+  imbalance confounds the BatchNorm finding and asked for a 2x2
+  norm-by-prevalence experiment. That experiment already exists: at exactly
+  50/50, where prevalence is removed by construction, BatchNorm still gives
+  0.0335 against LayerNorm's 0.7049.
+
+### 24.8 What the panel praised, with four seats converging
+
+The no-attack control arm; the identification control that refuted the
+authors' own mechanism; the pre-registered falsification rule actually
+executed; the seed escalation that removed the only finding favourable to the
+authors' own defense; and the audit that refuted the authors' own premise.
+R2, the harshest seat, judged the distinction from FedBN **technically
+correct** and explicitly **not** rediscovery. The methodological contributions
+(control arm, ranking/decision dissociation, balanced benchmark, ASB, the
+one-line diagnostic) survive intact even if every claim about the defenses has
+to be withdrawn.
+
+### 24.9 Decision
+
+NOT submittable. The FLTrust defect alone invalidates a number in the
+abstract. Order of work: fix FLAME and trimmed mean, re-run the affected
+cells, then update every dependent number, then the writing items above.
+
+### 24.10 Smoke test of the FLTrust fix (2026-12-01)
+
+CICIoT2023-bal, m0 (no attacker), LayerNorm, 15 rounds, seed 42:
+
+  before the fix : MCC 0.3270   FPR 0.7874
+  after the fix  : MCC 0.5237   FPR 0.4967
+
+The defect was real and material: +0.1967 MCC and -0.2907 FPR on one seed.
+FLTrust remains below FedAvg (0.7094 at n=10), so the DIRECTION of the
+"defenses are worse than FedAvg" claim may survive, but every FLTrust number
+in the paper is wrong, including the abstract's "false-positive rates up to
+0.44 against 0.05", which is FLTrust's.
+
+Cells needing a re-run once FLAME and trimmed mean are also fixed:
+paperA_grid, paperA_grid10, paperA_grid_ln, paperA_grid_rev,
+paperA_grid_rev10, paperA_g4_bal10 -- i.e. every grid that contains these
+three rules, in both arms, on all three benchmarks.
+
+---
+
+## 25. ACTING ON THE PANEL (2026-12-01)
+
+Everything in Section 24 that was marked NOT yet done, except the numbers that
+depend on the re-run in 25.3.
+
+### 25.1 The three rules now are the rules they name
+
+**FLTrust** (defense/fltrust.py). `aggregate()` now returns the
+magnitude-rescaled, trust-weighted update it was already computing, and
+`FLTrustServer._apply_aggregated_update` applies it:
+
+    g = ( sum_i TS_i * (||g_0|| / ||g_i||) * g_i ) / sum_i TS_i
+
+Before the fix the base class averaged RAW deltas, which discards the
+magnitude normalisation that defines the rule. Second defect, same file: the
+root model trained for 1 epoch because `local_epochs` is a NAMED parameter of
+`FLServer.run()` and never reached `**kwargs`; federated/server.py now
+forwards local_epochs, batch_size and learning_rate into `aggregate()`. All
+six defenses accept `**kwargs`, so the forwarding is safe.
+
+**FLAME** (defense/flame.py). Three changes:
+  - DBSCAN(eps=0.5, min_samples=3) -> `sklearn.cluster.HDBSCAN` with
+    `min_cluster_size = floor(n/2) + 1` (= 11 at n = 20),
+    `allow_single_cluster=True`, `metric="precomputed"`. That size IS FLAME's
+    filtering guarantee: any cluster HDBSCAN may return is a majority of the
+    clients, so an attacker-only cluster cannot be accepted while the
+    attackers are a minority. With min_samples=3 a three-client cluster could
+    be accepted, which is exactly the instability we reported (0.5030+-0.2457).
+  - clustering moved from a 50-dim Gaussian random projection to pairwise
+    cosine distance in the FULL update space. n is ~20, so the n x n matrix is
+    free and the projection bought only noise.
+  - constant sigma = 1e-3 -> FLAME's adaptive sigma = lambda * S_t, with S_t
+    the accepted median norm that also sets the clipping bound. Measured
+    effect of this one is small (sigma 0.00125 vs 0.00100, ratio 1.25), so the
+    DBSCAN->HDBSCAN change is what matters.
+  - `_flame_fallback` records rounds in which every client was marked noise.
+
+**Trimmed mean** (config.py). trim_ratio 0.10 -> 0.30. Yin et al. require
+beta >= the Byzantine fraction; the threat model sets 6 of 20, so at 0.10 the
+rule trimmed 2 of 6 attackers per side and its own guarantee was void by
+construction. run_quick_test.py synced to 0.30.
+
+**config.py naming.** `FLAMEConfig.min_cluster_size: int = 3` was passed to
+DBSCAN's `min_samples`, a different concept. Now `noise_lambda` and
+`min_cluster_size: Optional[int] = None`, where None means FLAME's own rule.
+run_experiments.py updated to the new keywords; FLAMEServer still accepts
+`noise_multiplier` so older drivers keep working.
+
+Backups: defense/fltrust.py.bak, defense/flame.py.bak, federated/server.py.bak,
+config.py.bak2.
+
+### 25.2 Measured effect of the repairs, CICIoT2023-bal, m6, seed 42, LayerNorm
+
+15 rounds, 3 local epochs, i.e. the real grid configuration, not a smoke test:
+
+                before (cached)        after the fix
+  TrimmedMean   MCC 0.6511 FPR 0.2327  MCC 0.6229 FPR 0.3043
+  FLTrust       MCC 0.3836 FPR 0.7162  MCC 0.5012 FPR 0.5380
+  FLAME         MCC 0.6392 FPR 0.2593  MCC 0.6468 FPR 0.0001
+  (FedAvg, unchanged reference: MCC 0.7039 FPR 0.0560)
+
+The FLAME result is the one that changes a claim: a correctly parameterised
+FLAME reaches FPR 0.0001 on this cell, BELOW FedAvg's 0.0560, at a slightly
+lower MCC. The abstract's "false-positive rates up to 0.44 against 0.05" is
+FLTrust's and is in any case wrong; the FPR direction of the headline claim
+can no longer be assumed and must be read off the re-run.
+
+A 3-round / 1-epoch smoke of the repaired FLAME collapses (MCC 0.0000,
+FPR 1.0000, ROC-AUC 0.8974). That is undertraining plus median-norm clipping,
+not a defect: the same configuration at 15 rounds is healthy. Diagnosed with
+scratchpad/diag_flame.py, which instruments accepted-cluster size, malicious
+clients inside the accepted cluster, sigma, and the parameter norm per round.
+At 15 rounds HDBSCAN accepts 11 clients per round, 2 to 4 of them malicious.
+
+### 25.3 Selective re-run (rerun_fixed_defenses.py)
+
+`run_single_experiment` reseeds torch and numpy at the start of every run, so
+each (method, seed) result is independent of execution order. FedAvg,
+Multi-Krum and TABAD are untouched by the repairs, so their cached per-seed
+metrics remain valid and only the three repaired rules are recomputed:
+66 grid cells, 450 per-seed runs, about 140 s each, ~17.5 h total, instead of
+900 runs.
+
+The script backs every superseded file up to results/pre_defensefix_backup/,
+strips only the three methods from the six grids and the 22 per-seed caches,
+then runs the six drivers in the order the paper's claims depend on them:
+grid_ln, grid, g4_bal10, grid10, grid_rev, grid_rev10. Each driver's own
+resume logic then recomputes exactly the stripped cells.
+
+Launched detached 2026-12-01 13:33 (Start-Process, PID 16688),
+logs/rerun_fixed_defenses.log. AC sleep and hibernate timeouts set to 0 for
+the duration; the original AC standby timeout was 1800 s and must be restored
+with `powercfg /change standby-timeout-ac 30`.
+
+### 25.4 Statistics the panel asked for (make_paperA_tables.py)
+
+**TOST and bootstrap intervals** replace equivalence-from-non-significance.
+`boot_ci` (20000 percentile resamples on the paired differences), `tost` (two
+one-sided paired t-tests), `eq_verdict` (difference / equivalent /
+inconclusive), margin TOST_MARGIN = 0.05 MCC declared before use. Results:
+
+  2048 rows vs the full split      +0.0036 [-0.0063, +0.0187] TOST 0.0017 EQUIV
+  CICIoMT m0, LN minus re-estimated -0.0005 [-0.0044, +0.0024] TOST <0.001 EQUIV
+  CICIoT  m0, LN minus re-estimated +0.0277 [-0.0990, +0.1317] TOST 0.3760 INCONC
+  CICIoT-std, LN minus broken BN
+     at a fixed threshold           +0.0155 [-0.0020, +0.0330] TOST 0.0121 EQUIV
+  CICIoT-bal, threshold vs stats    +0.0238 [-0.0899, +0.1379] TOST 0.3564 INCONC
+
+So two of the three "indistinguishable" claims survive as actual equivalence
+and one is downgraded to inconclusive in the manuscript. This is the right
+outcome: the test was run, it did not merely rubber-stamp the prose.
+
+**The 2x2 factorial.** The four BatchNorm arms of the threshold control cross
+statistics (initialization / re-estimated) with threshold (0.5 / calibrated),
+so they are a factorial and tab_factorial.tex now reports it:
+
+  CICIoT2023-std  threshold  +0.5036 [+0.4783, +0.5290]
+                  statistics +0.2356 [+0.2056, +0.2656]
+                  interaction -0.4004 [-0.4896, -0.3289]
+                  simple effect of threshold: +0.7038 broken, +0.3034 fixed
+                  simple effect of statistics: +0.4358 at 0.5, +0.0354 calib.
+  CICIoT2023-bal  threshold  +0.3440   statistics +0.3202
+                  interaction -0.4840
+                  simple: +0.5860 / +0.1020 and +0.5623 / +0.0782
+
+Both main effects exclude zero on both benchmarks, so BOTH paragraph headings
+("the threshold is the whole story", "the normalizer is the whole story") were
+false as written and are gone. The large negative interaction is the finding:
+the two repairs are near-substitutes, each worth much less once the other has
+been applied. This is a stronger and simpler statement than what it replaced.
+
+**Holm family declared.** The confirmatory families are now stated in Threats:
+the five defense-vs-FedAvg ASB tests within each flip direction, and, for RQ3,
+the fifteen defense-vs-FedAvg no-attack comparisons of tab_control (5 rules x
+3 benchmarks). Holm is applied to the RQ3 family in the log; with the three
+repaired rules currently stripped the family is 6, and 2 of 6 survive
+(Multi-Krum p_Holm 0.0117, TABAD 0.0391). At the full 15, Multi-Krum's
+0.0020 x 15 = 0.030 still survives and TABAD's 0.0078 x 14 = 0.109 does not.
+The RQ3 prose must be rewritten from the completed family, not from this.
+
+### 25.5 Manuscript changes made
+
+- SANE now has six items, the sixth being a declared operating threshold, with
+  our own identification control given as the reason it exists.
+- Reporting requirements 8 (operating threshold and how it was chosen, metrics
+  at 0.5 and at the chosen cut) and 9 (every defense hyperparameter against
+  the value its source prescribes, with deviations). Contributions, abstract
+  and conclusion updated from seven to nine.
+- tab_defparams.tex: the hyperparameter table, with a deviations column that
+  states all three of our own corrected defects. Plus a paragraph in the
+  federated setup saying that writing the table is what exposed them, and why
+  requirement 9 asks for a table rather than a prose assurance. This turns the
+  panel's blocking finding into the paper's own compliance demonstration.
+- Section 3.3 no longer derives the mechanism from averaging buffers across
+  clients, which Section 6.3 refutes. It now rests on the affine parameters,
+  which ARE averaged, and defers the statistics to Section 6.3.
+- "Two amendments" -> "Four amendments" (the appendix has four).
+- "eight are poisoning defenses" now carries the eighth citation.
+- "and that pattern is common" replaced by what we actually observed, with the
+  explicit statement that 3 of 16 studies name a normalizer and none states
+  aggregation granularity, so prevalence cannot be checked from what is
+  published, which is itself the argument for requirement 2.
+- The Conclusion's reverse-flip-direction claim narrowed to the six papers we
+  read, with the note that the audit instrument never coded flip direction.
+- Audit methods paragraph: sampling frame, a priori exclusions, 17 sought /
+  16 obtained / 6-2-8 classification by what each paper evaluates, reading
+  rather than keyword matching, and every coded value stored with its
+  establishing sentence.
+- Threats: new "Multiplicity and equivalence" paragraph; a new paragraph on
+  what the audit instrument can and cannot support, including single-rater;
+  and the re-estimation equivalence claim restated as tested.
+- Pre-registration stated precisely: a dated, version-controlled protocol with
+  amendments timestamped in the commit history, explicitly NOT an external
+  registry deposit.
+- Repo metadata (README.md, CITATION.cff, .zenodo.json, codemeta.json,
+  LICENSE) carried the withdrawn title and the single-cause framing; all five
+  updated to the SANE title and the two-displacer account, and the
+  "pre-registration" keyword replaced by "evaluation methodology".
+
+Compiles clean: 28 pages, 0 errors, 0 undefined references or citations.
+Backups paperA.tex.bak22 (before the SANE/requirement patch) and .bak23
+(before the prose patch).
+
+### 25.6 Still open, and why
+
+- Every number that involves trimmed mean, FLTrust or FLAME is stale until the
+  re-run finishes. That includes the abstract's "false-positive rates up to
+  0.44 against 0.05", the RQ3 prose, tab_control, tab_corrected, tab_asb,
+  tab_reverse, tab_asbrev, tab_rev10, tab_bal10 and the figures built from
+  them. Do NOT submit before these are regenerated and re-read.
+- The RQ3 Holm family must be recomputed at 15 and the prose written from it.
+- The replication package must be rebuilt after the re-run so the shipped
+  result files match the paper.
+
+Not eliminable, and staying in Limitations: one attack family (label flipping,
+both directions), one architecture, one poison rate, one malicious fraction,
+n = 5 in many cells, a single-rater audit, and the fact that the hazard cannot
+be demonstrated in any published FL-IDS codebase because the code is not
+released.
+
+---
+
+## 26. 2026-12-02: PARALLELISING THE RE-RUN, AND THREE DEFECTS IN OUR OWN
+##     FIGURE PIPELINE
+
+### 26.1 The re-run slept
+
+Launched 2026-12-01 13:33. The log shows nothing between 17:26 and 11:41 the
+next morning: the machine slept despite `standby-timeout-ac 0`, which prevents
+idle sleep only and not a closed lid. 94 of 450 runs had completed. The
+session now also holds a keep-awake through the Claude app, with the same
+limitation, so the lid must stay open.
+
+### 26.2 Three processes instead of one
+
+With one driver running, the GPU sat at 33% utilisation and 135 MiB of 6 GB.
+Each driver writes its own grid file and its own per-seed caches, and
+`run_single_experiment` reseeds torch and numpy at the start of every run, so
+two drivers can run side by side without touching each other's state. A driver
+whose cells are already cached finishes in seconds, so overlap wastes time and
+never produces a wrong result.
+
+`run_drivers.py` takes driver names and runs them in sequence. Launched:
+
+    P1 (the original orchestrator)  grid_ln, grid, g4_bal10
+    P2  grid10
+    P3  grid_rev, grid_rev10
+
+Measured effect: one process ran 1 run per ~135 s; three run 1 run per ~100 s
+aggregate, i.e. ~1.35x, not 3x. The work is launch-bound rather than
+throughput-bound (20 clients x 3 epochs of small batches per round), so a
+fourth process would buy nothing and was not started. Revised estimate: the
+450 runs finish around 21:30 on 2026-12-02.
+
+### 26.3 The figure pipeline had three defects, found while waiting
+
+**It aborted on the first failure.** A missing method in a mid-recompute
+result file raised `KeyError` and took the other ten figures with it. Each
+figure is now called inside its own guard, and the run ends with a count and a
+list of what failed.
+
+**Worse: two figures were skipped SILENTLY.** `fig_seed_escalation` and
+`fig_defenses` return early when a cell is incomplete, which leaves
+YESTERDAY'S PNG on disk and in the compiled paper, with no error anywhere. The
+runner now records a timestamp before the call and compares the file's
+modification time afterwards, so a silent skip is reported as STALE and the
+script exits non-zero. This is the same class of defect as the one the paper
+is about: a failure that produces a plausible-looking artifact instead of an
+error.
+
+**A figure in the paper was produced by no script at all.**
+`fig_rank_vs_decide_CICIoT_bal.png`, Figure 4 in the manuscript, was the
+output of an earlier script that is no longer part of the pipeline. It was
+therefore neither regenerated from the current results nor present in the
+replication package, which contradicts the paper's own claim that every figure
+is produced by the shipped scripts. Rebuilt as `fig_rank_decide_bal()` in the
+current house style, writing to the same filename so the caption stays valid,
+reading the same result files the tables read.
+
+Five further PNGs in the manuscript directory (`fig_asb_CICIoMT`,
+`fig_asb_CICIoT`, `fig_asb_CICIoT_bal`, `fig_rank_vs_decide_CICIoMT`,
+`fig_rank_vs_decide_CICIoT`) were outputs of that same retired script and are
+referenced nowhere. Moved to `superseded_figs/` rather than deleted. Twelve
+PNGs remain: the eleven the paper includes, plus `fig_rank_vs_decide.png`,
+which the current script produces and the paper does not use.
+
+### 26.4 "Independently" was the wrong word
+
+The factorial of Section 25.4 measures an interaction of -0.4004 and -0.4840,
+so the two conditions that displace the threshold are NOT independent in their
+effects: each is worth much less once the other has been removed. Six places
+said "two conditions displace it independently", which implies additivity the
+data refute. All six now say that either of the two is enough to displace it,
+which is what we measured and what we meant. The highlight is 75 characters.
+
+### 26.5 Abstract back under the limit
+
+The move from seven to nine reporting requirements pushed the abstract to 252
+words against Elsevier's 250. Two cuts that lose no content ("Defenses against
+data poisoning" -> "Poisoning defenses"; "so the decision threshold is what
+collapses" -> "so what collapses is the threshold") bring it to 249. All five
+highlights are between 66 and 75 characters against the 85 limit.
+
+### 26.6 A stale-number inventory, so the final pass is mechanical
+
+`PaperA-eval-critique/RERUN_CHECKLIST.md` lists every line of paperA.tex that
+carries a hand-written number involving a repaired rule (11 locations, 22
+lines) and every claim that quantifies over the defense set and could flip
+rather than merely move (5 groups). It also records the two lines that look
+stale and are not: the TABAD trust-inversion factor 1.33, and Zhu et al.'s own
+published accuracies, which we quote.
+
+Generated tables regenerate themselves; the checklist exists because prose
+does not.
+
+### 26.7 Replication package
+
+`build_paperA_repo.py` now also ships `rerun_fixed_defenses.py`,
+`run_drivers.py`, `RERUN_CHECKLIST.md`, and the 28 files of
+`results/pre_defensefix_backup/` (2.1 MB), which hold every grid and per-seed
+cache as it stood before the three rules were repaired. Shipping the
+superseded numbers is the point: the before/after comparison is then
+reproducible by anyone, over the whole grid rather than the single cell quoted
+in Section 25.2.
+
+---
+
+## 27. 2026-12-02 EVENING: THE RE-RUN COMPLETED, AND WHAT IT CHANGED
+
+### 27.1 Completion
+
+450 of 450 per-seed runs recomputed; every driver exited rc=0 (P1 all six,
+P2 grid10, P3 grid_rev and grid_rev10). All caches parse; none corrupt. The
+atomic write path (`json.dump` to `OUT + ".tmp"` then `os.replace`) was
+verified rather than assumed, which is why the two sleep interruptions cost
+only time.
+
+The machine slept twice: 17:26-11:41 overnight (recorded in 26.1) and
+16:55-17:16, visible in the log as seed 555 of TrimmedMean taking 21.6 minutes
+between round 1 and round 10 while reporting t = 9.5 s per round. Nothing was
+lost either time. `standby-timeout-ac` restored to 30 min.
+
+### 27.2 Tables and figures regenerated
+
+16 tables + stats_paperA.txt, and 12 of 12 figure groups with no STALE report
+from the mtime check added in 26.3.
+
+### 27.3 What the repaired rules changed, and what survived
+
+**Claims that SURVIVED unchanged.** All of the headline claims, which is the
+important outcome because they were the ones at risk:
+
+  - All five defenses worse than FedAvg on the clean balanced task at ten
+    seeds, every one surviving Holm (p_Holm <= 0.0195, was <= 0.0098).
+  - All five above FedAvg's false-positive rate in that cell. The single-cell
+    FLAME FPR 0.0001 of 25.2 did NOT generalise: over ten seeds FLAME's FPR is
+    0.2258 against FedAvg's 0.0531. The FPR framing of the headline claim is
+    therefore intact, which the single cell had put in doubt.
+  - No defense significantly attack-specific in any of 15 ASB cells.
+  - All five ASB values negative on CICIoT2023-std.
+  - Four of five five-seed reverse-direction effects erased at ten seeds.
+  - The trajectory defense's ASB (+0.0976, p = 0.0273, p_Holm = 0.1367) and
+    every other TABAD, FedAvg and Multi-Krum number, none of which were
+    touched by the repairs.
+
+**Numbers that MOVED.** Mostly because the broken FLTrust and the
+`min_samples=3` FLAME had been producing extreme false-positive rates:
+
+                          before            after
+  FLTrust  m0 delta       -0.2102           -0.0400
+  FLTrust  m0 FPR          0.4434            0.0911
+  FLAME    m0 delta       -0.2064           -0.0974
+  FLAME    m0 FPR          0.3797            0.2258
+  FLAME    m0 sd           0.2457            0.1596
+  TrimmedMean m0 delta    -0.0176           -0.0274
+  RQ3 FLTrust gap         +0.1763           +0.3069
+  RQ3 FLAME gap           +0.1567           +0.0972
+  RQ3 TrimmedMean gap     +0.2057           +0.2276
+  RQ3 Friedman chi2       37.99             34.80
+  abstract FPR ceiling     0.44              0.23
+  conclusion FPR multiple  >8x               >4x
+
+FLAME is still the least stable rule by a factor of three (sd 0.1596 against
+0.0249-0.0530), so the instability finding stands; the majority constraint
+reduced it rather than removing it, exactly as 25.1 predicted.
+
+**Claims that had to be WEAKENED, and why that is right.**
+
+  - *RQ3 per-rule significance.* The declared confirmatory family is 15 tests.
+    Only Multi-Krum survives Holm (p_Holm = 0.0293). The prose now says the
+    per-rule claims are nominal and rests the family-level evidence on the
+    Friedman test (chi2 = 34.80, p < 0.0001) and on the effect sizes. This is
+    the honest consequence of declaring the family in advance, and it costs
+    nothing: RQ3's point is that the gaps appear with no attacker, which is an
+    effect-size claim.
+  - *The attacked arm at ten seeds.* Two of five survive Holm, not three. The
+    other three are now described as losing significance, with their point
+    estimates still negative, and explicitly NOT as equivalent to FedAvg.
+  - *FLTrust under the reverse attack at ten seeds.* No longer significant
+    (p = 0.2500, was 0.0156). Only the trimmed mean joins FedAvg as
+    significantly degraded; the other three lose MCC without reaching
+    significance.
+  - *Balanced-benchmark Friedman in the no-attack arm.* chi2 = 1.90,
+    p = 0.8635, not p = 0.5452.
+
+### 27.4 Three accuracy problems found while re-reading, unrelated to the re-run
+
+**"Reversing the flip direction reverses the sign of the attack's effect in
+every cell we measured"** is false. It reverses on CICIoT2023-std
+(+0.168 -> -0.140 for FedAvg) but on CICIoT2023-bal both directions are small
+and negative (-0.0055 and -0.0106), and per rule it reverses in 7 of 12 cells.
+Section 6.6 already stated the balanced case correctly; the introduction, the
+contribution list, the figure caption and the conclusion did not. All four now
+scope the claim to where the attack has a measurable effect at all.
+
+**The conclusion still carried "the threshold is the whole story" / "the
+normalizer is",** the two headings the factorial refuted, and "two
+*independent* remedies". Replaced by the factorial reading: both main effects
+exclude zero on both benchmarks, the interaction is large and negative, and
+the two remedies are near-substitutes.
+
+**The escalation summary said the first escalation removed "four of five
+effects, including the only one favourable to the authors' own defense".** The
+authors' own effect is the one that SURVIVED. Corrected to say it survived
+nominally and failed correction, which is what Section 6.7 reports.
+
+### 27.5 Final state
+
+28 pages, 0 errors, 0 undefined references or citations. Abstract 248 words
+against Elsevier's 250; highlights 66-75 characters against 85. The one large
+overfull box (123 pt at \maketitle) is in the CAS front matter and predates
+these edits.
+
+Replication package rebuilt: 135 files, 5.7 MB, including the 2.1 MB
+pre-defensefix backup so the before/after of 27.3 is reproducible.
+
+Backup paperA.tex.bak24 taken before this pass.
+
+---
+
+## 28. CORRECTION, 2026-12-03: two provenance claims that the repository did not support
+
+Found while preparing the Array submission, by checking the public repository
+against what the paper says about it. Neither error affects any measurement.
+
+**28.1 The amendment count was wrong in two places.** The paper carries four
+amendments (Appendix: 2026-11-28, 2026-11-29, 2026-11-29/30, 2026-12-01), but
+the Introduction and the Data and code availability section both said "three
+dated amendments". Corrected to four in both. The appendix was always right;
+the two summaries were written when there were three and never updated after
+Amendment 4 was added on 2026-12-01.
+
+**28.2 The commit history does not timestamp the amendments, and the paper
+claimed it did.** Pre-registration said the protocol is "a dated,
+version-controlled file ... with each amendment timestamped in the commit
+history". The public repository
+(github.com/robotumbel/fl-ids-normalization-collapse) holds three commits, all
+made on 2026-11-30 and all bulk web uploads, so no amendment is timestamped by
+it, and Amendment 4 postdates the last push. Back-dating commits to make the
+sentence true would be fabrication, so the sentence was corrected instead: the
+dates are ours, the repository is published as a snapshot, and the version
+history does not independently attest them. The disclaimer about not being a
+registry deposit was already present and is kept. The same sentence in the
+package README.md was corrected to match.
+
+This is the fifth claim of ours that checking narrowed. It is recorded here
+rather than silently fixed, for the same reason the other four are.

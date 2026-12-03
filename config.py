@@ -166,7 +166,12 @@ class KrumConfig:
 
 @dataclass
 class TrimmedMeanConfig:
-    trim_ratio: float = 0.1          # Fraction to trim from each side
+    # Yin et al. (2018) require beta >= the Byzantine fraction for the
+    # robustness guarantee to hold. The threat model sets n_malicious = 6 of
+    # n_clients = 20, so beta = 0.30; at beta = 0.10 the rule would trim 2 of
+    # 6 attackers per side and its own guarantee would be void by
+    # construction. Keep this equal to FLConfig.n_malicious / n_clients.
+    trim_ratio: float = 0.3          # Fraction trimmed from each side
 
 @dataclass
 class FLTrustConfig:
@@ -175,8 +180,11 @@ class FLTrustConfig:
 
 @dataclass
 class FLAMEConfig:
-    noise_multiplier: float = 0.001  # DP noise for FLAME
-    min_cluster_size: int = 3        # Minimum cluster size for HDBSCAN
+    # sigma = noise_lambda * S_t (S_t = median update norm), FLAME Sec 4.3
+    noise_lambda: float = 0.001
+    # None = FLAME's own rule, floor(n_clients / 2) + 1, which makes the
+    # accepted HDBSCAN cluster a majority of the clients by construction.
+    min_cluster_size: Optional[int] = None
 
 # ─── Evaluation Configuration ──────────────────────────────────────────────────
 @dataclass

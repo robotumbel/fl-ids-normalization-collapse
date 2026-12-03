@@ -17,6 +17,7 @@ Emits into the manuscript directory:
     tab_bal10.tex        the clean balanced task at ten seeds, all six rules
     tab_prevsweep.tex    within-dataset prevalence sweep (pre-registered)
     tab_audit.tex        reporting-practice audit of the cited literature
+    tab_threshold.tex    the threshold-control experiment (identification)
     stats_paperA.txt     every test statistic, for the record
 
 Tolerates partial grids: a missing cell prints as "--".
@@ -83,6 +84,7 @@ g1b = load("paperA_g1b_recalib.json")
 g4 = load("paperA_g4_bal10.json")
 g2 = load("paperA_g2_prevalence.json")
 g5 = load("paperA_g5_audit.json")
+g6 = load("paperA_g6_threshold.json")
 bn_diag = load("paperA_bn_diag.json")
 alpha = load("paperA_alpha_sweep.json")
 
@@ -141,6 +143,69 @@ def pstr(p):
     return "%.4f" % p
 
 
+# --- equivalence and interval machinery ------------------------------------
+# A non-significant Wilcoxon is not evidence of equivalence, so every
+# "indistinguishable" claim in the paper is backed by a paired bootstrap
+# interval and by a TOST at a declared margin instead.
+TOST_MARGIN = 0.05   # MCC. Declared before use; restated in the manuscript.
+
+
+def boot_ci(d, B=20000, seed=20261201, lo=2.5, hi=97.5):
+    """Percentile bootstrap interval for the mean of paired differences."""
+    d = np.asarray(d, dtype=float)
+    if d.size == 0:
+        return (float("nan"), float("nan"))
+    rng = np.random.RandomState(seed)
+    idx = rng.randint(0, d.size, size=(B, d.size))
+    m = d[idx].mean(axis=1)
+    return (float(np.percentile(m, lo)), float(np.percentile(m, hi)))
+
+
+def tost(d, margin=None):
+    """Paired TOST on a vector of differences.
+
+    Returns the larger of the two one-sided p-values. p < 0.05 means the
+    difference is statistically contained in (-margin, +margin), i.e.
+    equivalence is established. p >= 0.05 means the data are inconclusive
+    about equivalence, which is not the same as evidence of a difference.
+    """
+    from scipy.stats import t as tdist
+    margin = TOST_MARGIN if margin is None else margin
+    d = np.asarray(d, dtype=float)
+    n = d.size
+    if n < 2:
+        return float("nan")
+    sd = d.std(ddof=1)
+    if sd == 0:
+        return 0.0 if abs(float(d.mean())) < margin else 1.0
+    se = sd / np.sqrt(n)
+    df = n - 1
+    p_lo = float(tdist.sf((d.mean() + margin) / se, df))   # H0: delta <= -m
+    p_hi = float(tdist.cdf((d.mean() - margin) / se, df))  # H0: delta >= +m
+    return float(max(p_lo, p_hi))
+
+
+def ci_str(d):
+    lo, hi = boot_ci(d)
+    if np.isnan(lo):
+        return "--"
+    return "[%+.4f, %+.4f]" % (lo, hi)
+
+
+def eq_verdict(d, margin=None):
+    """What the data actually support: a difference, equivalence, or neither."""
+    margin = TOST_MARGIN if margin is None else margin
+    p = tost(d, margin)
+    lo, hi = boot_ci(d)
+    if np.isnan(p):
+        return ("inconclusive", p)
+    if lo > 0.0 or hi < 0.0:
+        return ("difference", p)
+    if p < 0.05:
+        return ("equivalent", p)
+    return ("inconclusive", p)
+
+
 def write(name, body):
     with open(os.path.join(OUTDIR, name), "w", encoding="utf-8") as f:
         f.write(body)
@@ -149,7 +214,14 @@ def write(name, body):
 
 def table(env, caption, label, colspec, header, rows, foot="", small=False):
     """Assemble a LaTeX table without any escape ambiguity."""
-    out = [BS + "begin{" + env + "}[!t]",
+    # cas-common redefines table/table* so the optional argument is a
+    # KEY-VALUE list, not a float specifier. A bare "[!t]" is parsed as
+    # a key, leaves the position empty and drops the starred width.
+    if env.endswith("*"):
+        opt = "[pos=tbp,width=" + BS + "FullWidth]"
+    else:
+        opt = "[pos=tbp]"
+    out = [BS + "begin{" + env + "}" + opt,
            BS + "caption{" + caption + "}",
            BS + "label{" + label + "}",
            BS + "centering"]
@@ -177,7 +249,7 @@ PREV = [("CICIoT2023-std", 0.0234, "constant-attack accuracy 0.9766"),
 rows = ["%s & %.2f & %.2f & %s %s" % (nm, 100 * b, 100 * (1 - b), note, NL)
         for nm, b, note in PREV]
 write("tab_prevalence.tex", table(
-    "table",
+    "table*",
     "Measured class prevalence of the binarized benchmarks, test split. The "
     "CIC releases are balanced across attack " + BS + "emph{families}; after "
     "the binarization every binary study performs, they are not balanced "
@@ -192,6 +264,11 @@ write("tab_prevalence.tex", table(
 rows = []
 log.append("=" * 72)
 log.append("UNCORRECTED (BatchNorm) PROTOCOL -- no-attack vs attack")
+# The confirmatory family for RQ3 is declared here and in the manuscript: the
+# five defense-vs-FedAvg comparisons in the no-attack arm on each of the three
+# benchmarks, i.e. 15 tests. Holm-Bonferroni is applied to that whole family,
+# the same way it is applied to the 5-defense ASB families elsewhere.
+rq3_p = {}
 for ds in ORDER:
     if ds not in grid_bn:
         continue
@@ -210,6 +287,7 @@ for ds in ORDER:
             gap, p = None, None
         else:
             gap, p = float((x0 - fa0).mean()), wil(x0, fa0)
+            rq3_p[(ds, m)] = (p, gap)
             log.append("   %-12s no-attack gap %s p=%s"
                        % (m, f4(gap, True), pstr(p)))
         cell0 = ("%s $%spm$ %s" % (f4(m0), BS, f4(s0))) if m0 is not None else "--"
@@ -223,6 +301,27 @@ for ds in ORDER:
         rows.append("  " + BS + "quad " + BS + "textit{Friedman, no attack} & "
                     + BS + "multicolumn{6}{l}{$" + BS + "chi^2 = %.2f$, "
                     "$p = %s$} %s" % (s, pstr(p).replace("$", ""), NL))
+# --- Holm over the declared RQ3 family ------------------------------------
+RQ3_HOLM = {}
+if rq3_p:
+    ok = sorted((v[0], k) for k, v in rq3_p.items() if not np.isnan(v[0]))
+    k_ = len(ok)
+    run = 0.0
+    for i_, (p_, key_) in enumerate(ok):
+        run = max(run, min(1.0, p_ * (k_ - i_)))
+        RQ3_HOLM[key_] = run
+    log.append("-- RQ3 confirmatory family: %d defense-vs-FedAvg no-attack "
+               "tests (5 rules x 3 benchmarks), Holm-Bonferroni" % k_)
+    nsurv = 0
+    for key_ in sorted(RQ3_HOLM, key=lambda t: (t[0], t[1])):
+        p_, g_ = rq3_p[key_]
+        nsurv += 1 if RQ3_HOLM[key_] < 0.05 else 0
+        log.append("     %-12s %-12s gap=%s  p=%s  p_Holm=%s  %s"
+                   % (key_[0], key_[1], f4(g_, True), pstr(p_),
+                      pstr(RQ3_HOLM[key_]),
+                      "SIGNIF" if RQ3_HOLM[key_] < 0.05 else ""))
+    log.append("     %d of %d survive Holm at 0.05" % (nsurv, k_))
+
 write("tab_control.tex", table(
     "table*",
     "Uncorrected (BatchNorm) protocol. Columns 2--5 are the "
@@ -268,7 +367,7 @@ for k, lab in [("alpha_0.1", "$" + BS + "alpha=0.1$"),
         asweep.append("%s: %s" % (lab, f4(float(a["mcc"]["mean"]))))
         log.append("   alpha sweep %-10s MCC=%.4f" % (k, a["mcc"]["mean"]))
 write("tab_norm.tex", table(
-    "table",
+    "table*",
     "The decisive experiment. FedAvg, " + BS + "textbf{zero malicious "
     "clients}, exactly balanced CICIoT2023, 5 seeds, 15 rounds. Only the "
     "normalization layer changes. Both client-independent replacements "
@@ -353,7 +452,7 @@ for m in METHODS[1:]:
                    % (ds, m, f4(float(asb.mean()), True), pstr(wil(asb))))
     rows.append("%s & %s %s" % (PRETTY[m], " & ".join(cells), NL))
 write("tab_asb.tex", table(
-    "table",
+    "table*",
     "Attack-specific benefit (Eq.~" + BS + "ref{eq:asb}), corrected protocol, "
     "canonical flip direction, MCC, paired per seed, two-sided Wilcoxon in "
     "parentheses. A positive significant entry would be evidence that the "
@@ -564,12 +663,12 @@ if g1:
             p = wil(v, base)
             dcell = "%s (%s)" % (f4(float((v - base).mean()), True), pstr(p))
         rows.append("%s & %.4f $\\pm$ %.4f & %.4f & %.4f & %s %s" % (
-            label, v.mean(), v.std(ddof=0),
+            label, v.mean(), v.std(ddof=1),
             (rc.mean() if rc is not None else float("nan")),
             (fp.mean() if fp is not None else float("nan")),
             dcell, NL))
         log.append("   %-16s MCC=%.4f +- %.4f  ROC=%.4f  FPR=%.4f"
-                   % (arm, v.mean(), v.std(ddof=0),
+                   % (arm, v.mean(), v.std(ddof=1),
                       rc.mean() if rc is not None else float("nan"),
                       fp.mean() if fp is not None else float("nan")))
 
@@ -587,8 +686,12 @@ if g1:
                    % (resid, pstr(wil(ln, rec))))
         r2 = g1col("bn_recalib_2k")
         if r2 is not None:
-            log.append("   2048 rows vs full split   = %+.4f  p=%s"
-                       % (float((r2 - rec).mean()), pstr(wil(r2, rec))))
+            d2k = np.asarray(r2, dtype=float) - np.asarray(rec, dtype=float)
+            v2k, p2k = eq_verdict(d2k)
+            log.append("   2048 rows vs full split   = %+.4f  p=%s  "
+                       "95%% CI %s  TOST p=%s  -> %s"
+                       % (float(d2k.mean()), pstr(wil(r2, rec)),
+                          ci_str(d2k), pstr(p2k), v2k))
         log.append("   per-seed MCC (seed: bn_std -> recalib_val):")
         for i, s_ in enumerate(seeds_g1):
             log.append("      %-6s %+.4f -> %+.4f" % (s_, base[i], rec[i]))
@@ -815,8 +918,14 @@ if g1b:
                 resid = float((ln - rec).mean())
                 pct = 100.0 * closed / gap if gap else float("nan")
                 pr = wil(ln, rec)
+                dres = np.asarray(ln, dtype=float) - np.asarray(rec, dtype=float)
+                vres, pres = eq_verdict(dres)
                 summ[(dk, ak)] = (gap, closed, pct, resid, pr,
-                                  int((rec > ln).sum()), len(rec))
+                                  int((rec > ln).sum()), len(rec),
+                                  ci_str(dres), pres, vres)
+                log.append("      residual LayerNorm MINUS re-estimated: "
+                           "95%% CI %s  TOST p=%s  -> %s"
+                           % (ci_str(dres), pstr(pres), vres))
                 log.append("   %-8s %-3s gap=%+.4f closed=%+.4f (%.1f%%) "
                            "residual=%+.4f p=%s  recalib>ln in %d/%d"
                            % (dk, ak, gap, closed, pct, resid, pstr(pr),
@@ -842,12 +951,13 @@ if g1b:
     if ("CICIoMT", "m0") in summ and ("CICIoT", "m0") in summ:
         a, b = summ[("CICIoMT", "m0")], summ[("CICIoT", "m0")]
         foot += (("With no attacker, re-estimation closes %.1f" + BS + "%% of the "
-                  "gap on CICIoMT2024 and %.1f" + BS + "%% on "
-                  "CICIoT2023-std, and in neither "
-                  "case is the remainder distinguishable from LayerNorm "
-                  "($p$ = %s and $p$ = %s): the missing statistics account for "
-                  "essentially the whole collapse. ")
-                 % (a[2], b[2], pstr(a[4]), pstr(b[4])))
+                  "gap on CICIoMT2024 and %.1f" + BS + "%% on CICIoT2023-std. "
+                  "The remainder is small on both (LayerNorm minus "
+                  "re-estimated, 95" + BS + "%% CI %s and %s), and an "
+                  "equivalence test at a $0.05$ margin returns %s and %s. "
+                  "Re-estimating the statistics therefore recovers most of "
+                  "what the collapse costs when no client is malicious. ")
+                 % (a[2], b[2], a[7], b[7], a[9], b[9]))
     if ("CICIoMT", "m6") in summ and ("CICIoT", "m6") in summ:
         a, b = summ[("CICIoMT", "m6")], summ[("CICIoT", "m6")]
         foot += (("Under attack the two remedies part company: LayerNorm is "
@@ -1198,6 +1308,239 @@ if g5:
         "tab:audit", "llcccc",
         "Study & Data & No-attack arm & Baseline healthy & Normalizer & "
         "Thr.-indep. metric",
+        rows, foot=foot, small=True))
+
+
+# ---------------------------------------------------------------------------
+# 15. G6: the threshold control. Which intervention actually repairs the model?
+# ---------------------------------------------------------------------------
+G6_ARMS = [
+    ("bn_std", "BatchNorm as the pipeline runs it, threshold $0.5$"),
+    ("bn_thresh_2k", "BatchNorm untouched, threshold moved"),
+    ("bn_recalib_2k", "BatchNorm statistics re-estimated, threshold $0.5$"),
+    ("bn_both_2k", "statistics re-estimated \\emph{and} threshold moved"),
+    ("ln_std", "LayerNorm, threshold $0.5$"),
+    ("ln_thresh_2k", "LayerNorm, threshold moved"),
+]
+G6_DS = [("CICIoT_bal", "CICIoT2023-bal"), ("CICIoT", "CICIoT2023-std")]
+
+if g6:
+    log.append("=" * 72)
+    log.append("G6: THRESHOLD CONTROL (FedAvg, no attacker, 15 rounds, n=5)")
+    log.append("    threshold chosen by Youden's J on 2048 held-out rows,")
+    log.append("    never on test; all arms share the same trained weights")
+    rows = []
+    summ = {}
+    for dk, dn in G6_DS:
+        cell = g6.get(dk)
+        if not cell:
+            continue
+        seeds = sorted((k for k in cell if not k.startswith("_")), key=int)
+        if not seeds:
+            continue
+
+        def c(arm, met="mcc", cell=cell, seeds=seeds):
+            try:
+                return np.array([float(cell[sd][arm][met]) for sd in seeds])
+            except Exception:
+                return None
+
+        share = cell.get("_benign_share_test")
+        rows.append(BS + "multicolumn{4}{l}{" + BS + "emph{" + dn
+                    + (", %.2f" % (100.0 * share)) + BS + "% benign, $n="
+                    + str(len(seeds)) + "$}} " + NL)
+        for arm, lab in G6_ARMS:
+            v = c(arm)
+            if v is None:
+                continue
+            fp = c(arm, "fpr")
+            rows.append(BS + "quad " + lab + " & "
+                        + ("%.4f " % v.mean()) + "$" + BS + "pm$"
+                        + (" %.4f & %.4f & %s " % (
+                            v.std(ddof=1),
+                            fp.mean() if fp is not None else float("nan"),
+                            f4(float(v.mean() - c("bn_std").mean()), True)))
+                        + NL)
+            log.append("   %-14s %-32s MCC=%.4f +- %.4f  FPR=%.4f"
+                       % (dk, arm, v.mean(), v.std(ddof=1),
+                          fp.mean() if fp is not None else float("nan")))
+        th, rc = c("bn_thresh_2k"), c("bn_recalib_2k")
+        lt, bt = c("ln_thresh_2k"), c("bn_thresh_2k")
+        if th is not None and rc is not None:
+            d = th - rc
+            v_, pe_ = eq_verdict(d)
+            summ[dk] = {"th_minus_rc": float(d.mean()),
+                        "p_th_rc": wil(th, rc),
+                        "ci_th_rc": ci_str(d),
+                        "tost_th_rc": pe_, "verdict_th_rc": v_,
+                        "n_th_better": int((d > 0).sum()), "n": len(d)}
+            log.append("      threshold-only vs statistics-only: 95%% CI %s  "
+                       "TOST p=%s  -> %s" % (ci_str(d), pstr(pe_), v_))
+            log.append("   -> threshold-only MINUS statistics-only = %+.4f "
+                       "(p=%s, threshold better in %d/%d)"
+                       % (d.mean(), pstr(summ[dk]["p_th_rc"]),
+                          summ[dk]["n_th_better"], len(d)))
+        bo = c("bn_both_2k")
+        if rc is not None and bo is not None and th is not None:
+            base = c("bn_std")
+            ceil = float((bo - base).mean())
+            got = float((rc - base).mean())
+            if ceil:
+                log.append("   -> re-estimation recovers %.1f%% of the gap to "
+                           "the threshold-corrected ceiling (%.4f of %.4f)"
+                           % (100.0 * got / ceil, got, ceil))
+        if lt is not None and bt is not None:
+            d2 = lt - bt
+            v2_, pe2_ = eq_verdict(d2)
+            summ.setdefault(dk, {})["ln_minus_bn_at_thresh"] = float(d2.mean())
+            summ[dk]["p_ln_bn"] = wil(lt, bt)
+            summ[dk]["ci_ln_bn"] = ci_str(d2)
+            summ[dk]["tost_ln_bn"] = pe2_
+            summ[dk]["verdict_ln_bn"] = v2_
+            log.append("      LayerNorm vs broken BN at a fixed threshold: "
+                       "95%% CI %s  TOST p=%s  -> %s"
+                       % (ci_str(d2), pstr(pe2_), v2_))
+            log.append("   -> with the threshold fixed, LayerNorm MINUS "
+                       "broken BatchNorm = %+.4f (p=%s)"
+                       % (d2.mean(), pstr(summ[dk]["p_ln_bn"])))
+        rows.append(BS + "addlinespace")
+    if rows and rows[-1] == BS + "addlinespace":
+        rows.pop()
+
+    # --- the four BatchNorm cells are a 2x2 factorial --------------------
+    # factor S: running statistics at initialization vs re-estimated
+    # factor T: threshold 0.5 vs calibrated on held-out data
+    EFF = (("T", "Threshold, main effect"),
+           ("S", "Statistics, main effect"),
+           ("I", "Threshold $" + BS + "times$ statistics"))
+    fact = {}
+    for dk, dn in G6_DS:
+        cell = g6.get(dk)
+        if not cell:
+            continue
+        seeds = sorted((k for k in cell if not k.startswith("_")), key=int)
+
+        def cc(arm, met="mcc", cell=cell, seeds=seeds):
+            try:
+                return np.array([float(cell[sd][arm][met]) for sd in seeds])
+            except Exception:
+                return None
+
+        s0t0 = cc("bn_std")          # initialization statistics, default cut
+        s0t1 = cc("bn_thresh_2k")    # initialization statistics, calibrated
+        s1t0 = cc("bn_recalib_2k")   # re-estimated statistics, default cut
+        s1t1 = cc("bn_both_2k")      # re-estimated statistics, calibrated
+        if any(v is None for v in (s0t0, s0t1, s1t0, s1t1)):
+            continue
+        fact[dk] = {
+            "T": 0.5 * ((s0t1 - s0t0) + (s1t1 - s1t0)),
+            "S": 0.5 * ((s1t0 - s0t0) + (s1t1 - s0t1)),
+            "I": (s1t1 - s1t0) - (s0t1 - s0t0),
+            "simple_T_broken": float((s0t1 - s0t0).mean()),
+            "simple_T_fixed": float((s1t1 - s1t0).mean()),
+            "simple_S_default": float((s1t0 - s0t0).mean()),
+            "simple_S_calib": float((s1t1 - s0t1).mean()),
+            "n": len(s0t0),
+        }
+        log.append("   -> 2x2 factorial on MCC, " + dn + ":")
+        for key, nm in EFF:
+            d_ = fact[dk][key]
+            v_, p_ = eq_verdict(d_)
+            log.append("        %-28s %+.4f  95%% CI %s  p=%s  %s"
+                       % (nm.replace(BS + "times", "x"), d_.mean(),
+                          ci_str(d_), pstr(wil(d_)), v_))
+        log.append("        simple effect of the threshold: %+.4f with the "
+                   "statistics broken, %+.4f with them re-estimated"
+                   % (fact[dk]["simple_T_broken"], fact[dk]["simple_T_fixed"]))
+        log.append("        simple effect of the statistics: %+.4f at the "
+                   "default cut, %+.4f at the calibrated cut"
+                   % (fact[dk]["simple_S_default"],
+                      fact[dk]["simple_S_calib"]))
+
+    if fact:
+        frows = []
+        for dk, dn in G6_DS:
+            if dk not in fact:
+                continue
+            f_ = fact[dk]
+            frows.append(BS + "multicolumn{5}{l}{" + BS + "emph{" + dn
+                         + ", $n=" + str(f_["n"]) + "$}} " + NL)
+            for key, nm in EFF:
+                d_ = f_[key]
+                v_, p_eq = eq_verdict(d_)
+                frows.append(BS + "quad " + nm + " & "
+                             + ("%+.4f & %s & %s & %s "
+                                % (d_.mean(), ci_str(d_), pstr(wil(d_)), v_))
+                             + NL)
+            frows.append(BS + "quad " + BS + "emph{simple effect of the "
+                         "threshold} & & & & " + NL)
+            frows.append(BS + "qquad with the statistics at initialization & "
+                         + ("%+.4f & & & " % f_["simple_T_broken"]) + NL)
+            frows.append(BS + "qquad with the statistics re-estimated & "
+                         + ("%+.4f & & & " % f_["simple_T_fixed"]) + NL)
+            frows.append(BS + "addlinespace")
+        if frows and frows[-1] == BS + "addlinespace":
+            frows.pop()
+        ffoot = ("Effects are paired per seed on the " + BS + "emph{same trained "
+                 "weights}. Intervals are percentile bootstrap intervals "
+                 "(20000 resamples) on the mean paired difference; $p$ is a "
+                 "two-sided Wilcoxon signed-rank test. The verdict column "
+                 "reports a two-one-sided-test (TOST) equivalence decision at "
+                 "a declared margin of $0.05$ MCC: "
+                 + BS + "emph{difference} when the interval excludes zero, "
+                 + BS + "emph{equivalent} when TOST rejects both one-sided "
+                 "hypotheses, and " + BS + "emph{inconclusive} when the data "
+                 "support neither conclusion. At $n=5$ most cells can only be "
+                 "inconclusive, which is why we do not read a non-significant "
+                 "test as evidence of no difference.")
+        write("tab_factorial.tex", table(
+            "table*", "The threshold control read as the $2" + BS + "times 2$ "
+            "factorial it is: the two interventions of "
+            "Table~" + BS + "ref{tab:threshold} crossed, with each effect "
+            "estimated on paired seeds.",
+            "tab:factorial",
+            "@{}lrrrl@{}",
+            "Effect & Estimate & 95" + BS + "% CI & $p$ & Verdict",
+            frows, foot=ffoot, small=True))
+
+    foot = ("Every arm within a block is the " + BS + "emph{same trained "
+            "weights}; nothing is retrained and no learned parameter is "
+            "changed. The threshold is chosen by Youden's $J$ on 2048 "
+            "held-out rows and never on the test split. ")
+    if "CICIoT" in summ and "CICIoT_bal" in summ:
+        a, b = summ["CICIoT"], summ["CICIoT_bal"]
+        foot += (("On the imbalanced benchmark, moving the threshold alone "
+                  "on the untouched broken model beats supplying the missing "
+                  "statistics by $%+.4f$ MCC, %s, in %d of %d seeds; and once "
+                  "the threshold is set, a model whose buffers are still at "
+                  "their initialization is equivalent to a LayerNorm model "
+                  "within our declared margin of $0.05$ MCC ($%+.4f$, %s, "
+                  "TOST $p$ = %s). On the balanced "
+                  "benchmark the two interventions compared directly are "
+                  "inconclusive rather than equivalent ($%+.4f$, %s, "
+                  "TOST $p$ = %s), while the "
+                  "normalizer still matters after the threshold is fixed "
+                  "($%+.4f$, %s). Table~" + BS + "ref{tab:factorial} reads the "
+                  "four BatchNorm arms as the $2" + BS + "times 2$ factorial "
+                  "they form: both interventions have a real main effect and "
+                  "they are near-substitutes.")
+                 % (a["th_minus_rc"], a["ci_th_rc"],
+                    a["n_th_better"], a["n"],
+                    a["ln_minus_bn_at_thresh"], a["ci_ln_bn"],
+                    pstr(a["tost_ln_bn"]),
+                    b["th_minus_rc"], b["ci_th_rc"], pstr(b["tost_th_rc"]),
+                    b["ln_minus_bn_at_thresh"], b["ci_ln_bn"]))
+
+    write("tab_threshold.tex", table(
+        "table*",
+        "The threshold control. FedAvg, no attacker, Non-IID $"
+        + BS + "alpha = 0.5$, 15 rounds, 5 seeds. The question is which "
+        "single intervention repairs the collapsed model: supplying the "
+        "normalization statistics that aggregation never transfers, or moving "
+        "the decision threshold.",
+        "tab:threshold", "lccr",
+        "Evaluation of the global model & MCC & FPR & $" + BS
+        + "Delta$ MCC vs. row 1",
         rows, foot=foot, small=True))
 
 with open(os.path.join(OUTDIR, "stats_paperA.txt"), "w", encoding="utf-8") as f:

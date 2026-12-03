@@ -33,7 +33,7 @@ The NON-SOFTWARE content of this repository is released under the Creative
 Commons Attribution 4.0 International licence (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/):
 
-  PROTOCOL.md               the pre-registered protocol and its amendments
+  PROTOCOL.md               the dated protocol and its amendments
   README.md                 this repository's documentation
   results/*.json            the raw per-seed result files
   tables/*.tex, tables/*.txt the generated tables and statistics log

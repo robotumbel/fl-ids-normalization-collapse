@@ -1,0 +1,41 @@
+\begin{table*}[pos=tbp,width=\FullWidth]
+\caption{Defense hyperparameters, the value each rule's own source prescribes, and the deviations we found in our own first implementation and corrected before the results reported here. Reporting requirement~9 asks for exactly this table of any paper that compares aggregation rules. $n = 20$ clients and the assumed Byzantine count is $f = 6$ in every arm, including the no-attack arm.}
+\label{tab:defparams}
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{0.235\linewidth}p{0.235\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Rule & Value used here & Prescribed by source & Deviation found and corrected \\
+\midrule
+FedAvg &
+  weights $\propto |D_c|$ &
+  \citet{mcmahanCommunicationEfficientLearningDeep2017} &
+  none. Aggregation is over parameters; a statistic-bearing normalizer's buffers are not transmitted at all (Section~\ref{sec:cause}) \\
+\addlinespace
+Multi-Krum &
+  $m = n - f = 14$ selected, $f = 6$ assumed &
+  $m \le n - f - 2$, with $n \ge 2f + 3$; here $20 \ge 15$ \citep{blanchardMachineLearningAdversaries2017} &
+  none \\
+\addlinespace
+Trimmed mean &
+  $\beta = 0.30$ per coordinate side (6 of 20 each side) &
+  $\beta \ge$ the Byzantine fraction $f/n = 0.30$ \citep{yinByzantineRobustDistributedLearning2018} &
+  $\beta = 0.10$ trimmed 2 of the 6 attackers per side, so the rule's own guarantee was void by construction \\
+\addlinespace
+FLTrust &
+  root set $=1\%$ of the training split, server LR $10^{-3}$, server epochs $=3$ (equal to the clients'), ReLU-clipped cosine trust, magnitude rescaling $\lVert g_0 \rVert / \lVert g_i \rVert$ &
+  $g = \bigl(\sum_i \mathrm{TS}_i \frac{\lVert g_0 \rVert}{\lVert g_i \rVert} g_i\bigr) / \sum_i \mathrm{TS}_i$ \citep{caoFLTrustByzantinerobustFederated2022} &
+  two. The rescaled update was computed and then discarded, so a trust-weighted mean of \emph{raw} updates was applied; and the root model trained for 1 epoch against the clients' 3 \\
+\addlinespace
+FLAME &
+  HDBSCAN, $\text{min\_cluster\_size} = \lfloor n/2 \rfloor + 1 = 11$, cosine distance on full-dimension updates, clipping to the accepted median norm $S_t$, noise $\sigma = \lambda S_t$ with $\lambda = 10^{-3}$ &
+  $\text{min\_cluster\_size} = N/2 + 1$, which makes the accepted cluster a majority by construction; $\sigma = \lambda S_t$ \citep{nguyenFLAMETamingBackdoors2022} &
+  two. DBSCAN with $\varepsilon = 0.5$ and \texttt{min\_samples} $= 3$ on a 50-dimensional random projection, which can accept a three-client cluster as legitimate; and a constant $\sigma = 10^{-3}$ instead of the adaptive one \\
+\addlinespace
+Trajectory-based &
+  feature weights $(-2.0, 0.5, 2.0, -0.5, -0.5)$, IQR multiplier 1.5, trust decay $5.0$, 3 warm-up rounds, minimum IQR $0.5$ &
+  the values published in the preprint's own configuration table \citep{kurniabudi2026tabad} &
+  none here, but we note that the preprint's released code ships a different weight vector; we use the published values, which are the more favourable of the two \\
+\bottomrule
+\end{tabular}
+\end{table*}

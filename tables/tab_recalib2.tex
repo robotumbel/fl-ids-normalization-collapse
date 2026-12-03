@@ -1,4 +1,4 @@
-\begin{table*}[!t]
+\begin{table*}[pos=tbp,width=\FullWidth]
 \caption{Post-hoc re-estimation of the BatchNorm statistics on two further benchmarks, with and without an attacker. FedAvg, Non-IID $\alpha = 0.5$, 15 rounds, 5 seeds.}
 \label{tab:recalib2}
 \centering
@@ -36,5 +36,5 @@ Evaluation of the global model & MCC & ROC-AUC & FPR & $\Delta$ MCC vs. row 1 ($
 \quad LayerNorm (trained separately) & 0.9838 $\pm$ 0.0021 & 0.9997 & 0.0164 & +0.8959 (0.0625) \\
 \bottomrule
 \end{tabular}
-\par\medskip\footnotesize Every row of a block except the last is the \emph{same trained weights}: no retraining, and no learned parameter is changed. With no attacker, re-estimation closes 100.1\% of the gap on CICIoMT2024 and 93.9\% on CICIoT2023-std, and in neither case is the remainder distinguishable from LayerNorm ($p$ = 1.0000 and $p$ = 0.6250): the missing statistics account for essentially the whole collapse. Under attack the two remedies part company: LayerNorm is ahead by $+0.0163$ on CICIoMT2024 and $+0.2906$ on CICIoT2023-std, in 5 and 5 of 5 seeds respectively. Re-estimation is therefore a diagnostic and a fallback, not a substitute for a normalizer that does not lose its statistics.
+\par\medskip\footnotesize Every row of a block except the last is the \emph{same trained weights}: no retraining, and no learned parameter is changed. With no attacker, re-estimation closes 100.1\% of the gap on CICIoMT2024 and 93.9\% on CICIoT2023-std. The remainder is small on both (LayerNorm minus re-estimated, 95\% CI [-0.0044, +0.0024] and [-0.0990, +0.1317]), and an equivalence test at a $0.05$ margin returns equivalent and inconclusive. Re-estimating the statistics therefore recovers most of what the collapse costs when no client is malicious. Under attack the two remedies part company: LayerNorm is ahead by $+0.0163$ on CICIoMT2024 and $+0.2906$ on CICIoT2023-std, in 5 and 5 of 5 seeds respectively. Re-estimation is therefore a diagnostic and a fallback, not a substitute for a normalizer that does not lose its statistics.
 \end{table*}
